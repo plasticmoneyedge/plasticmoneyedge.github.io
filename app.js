@@ -84,8 +84,7 @@ function grid() {
   const q = query.trim().toLowerCase(), list = all().filter((c) => (!bank || c.bank === bank) && q.split(/\s+/).every((w) => full(c).toLowerCase().includes(w))), banks = [...new Set(list.map((c) => c.bank))];
   $$('#banks button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.b === bank));
   $('#grid').innerHTML = (banks.map((b) => `<h3>${esc(b)}</h3><div class="pick">${list.filter((c) => c.bank === b).map((c) => `<button data-c="${c.id}" aria-pressed="${draft.has(c.id)}" aria-label="${esc(full(c))}">${face(c)}<span class="tick">${icon('check')}</span></button>`).join('')}</div>`).join('') || '<p>We don’t have that card yet. Add it yourself below.</p>')
-    + `<div class="box" style="margin-top:28px"><b>Can’t find your card?</b><p class="mute small" style="margin:2px 0 12px">Add any card yourself. You only need its name and how much it gives back.</p><button class="btn alt" id="own">Add another card</button></div>${view === 'start' ? `<p class="small" style="margin-top:20px">Used the app before? ${loadBtn('link')}</p>` : ''}`;
-  bindBackup();
+    + `<div class="box" style="margin-top:28px"><b>Can’t find your card?</b><p class="mute small" style="margin:2px 0 12px">Add any card yourself. You only need its name and how much it gives back.</p><button class="btn alt" id="own">Add another card</button></div>`;
   $('#own').onclick = () => { form = { name: q ? query.trim() : '', bank: '', online: '', shop: '', cap: '', bills: false, extra: [], from: view }; go('own'); };
   $$('#grid [data-c]').forEach((b) => b.onclick = () => { const id = b.dataset.c; draft.has(id) ? draft.delete(id) : draft.add(id); b.setAttribute('aria-pressed', draft.has(id)); doneBtn(); });
   doneBtn();
@@ -339,32 +338,11 @@ function drawSaved() {
   const by = [...new Set(mon.map((e) => e.card))].map((id) => ({ c: card(id), v: sum(mon.filter((e) => e.card === id), (e) => e.value), a: sum(mon.filter((e) => e.card === id), (e) => e.amount) })).sort((a, b) => b.v - a.v);
   app.innerHTML = `<h2>Rewards this month</h2>${S.log.length ? `${plan.pro ? '' : '<p class="note">Your saved payments are safe. New ones need Pro. <button class="link" data-plan>See plans</button></p>'}${stage(miss >= 1 ? 'shock' : 'love', miss >= 1 ? `Oh no, ${inr(miss)} missed!` : mon.length ? 'Best card every time!' : 'A fresh month. Let’s save!', null, 'wide', ['trophy', 'coin', 'coin'])}<div class="earned">${inr(got)}</div><p class="lead" style="margin:4px 0 0">earned on ${inr(sp)} of spending</p>${got + miss > 0 ? `<div class="split" aria-hidden="true"><i style="flex:${got}"></i>${miss >= 1 ? `<i style="flex:${miss}"></i>` : ''}</div>` : ''}<p>${miss >= 1 ? `<b class="loss">${inr(miss)} missed</b> by using another card` : mon.length ? 'You used the best card every time.' : ''}</p>
     <div class="two"><div>${by.length ? `<h3>By card</h3><ul class="rows">${by.map((x) => `<li>${face(x.c, 1)}<div class="g"><b>${esc(full(x.c))}</b><span>${inr(x.a)} spent</span></div><div class="v">${inr(x.v)}</div></li>`).join('')}</ul>` : '<p class="mute">Nothing saved this month yet.</p>'}
-      <p class="small mute">Estimates, not your bank’s figures. Limits here follow the calendar month. Some banks follow your statement date.</p><button class="btn alt" id="csv">Download as CSV</button></div>
+      <p class="small mute">Estimates, not your bank’s figures. Limits here follow the calendar month. Some banks follow your statement date.</p></div>
     <div><h3>Payments</h3><ul class="rows">${[...S.log].reverse().slice(0, 100).map((e) => `<li><div class="g"><b>${esc(e.pn || (place(e.place) || {}).name || e.place)}, ${inr(e.amount)}</b><span>${new Date(e.date + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${esc(full(card(e.card)))}${e.best - e.value >= 1 && card(e.bestCard) ? `. ${esc(card(e.bestCard).name)} would have given ${inr(e.best)}` : ''}</span></div><div class="v">${inr(e.value)}<br><button class="link small" style="padding:0" data-del="${e.id}" aria-label="Delete this payment">Delete</button></div></li>`).join('')}</ul></div></div>`
-    : `${stage('hi', 'I’ll count your rewards here.', null, 'wide', ['trophy', 'coin', 'coin'])}<p class="lead" style="margin-top:16px">${plan.pro ? 'Nothing saved yet. After you pay, tap “I paid with this card” and your rewards add up here. It also keeps count of each card’s monthly limit.' : 'With Pro, you save each payment and your rewards add up here. It also keeps count of each card’s monthly limit.'}</p>${plan.pro ? '<button class="btn" id="topay">Find my best card</button>' : '<button class="btn" data-plan>See Pro plans</button>'}`}${saveBox()}`;
-  bindBackup();
+    : `${stage('hi', 'I’ll count your rewards here.', null, 'wide', ['trophy', 'coin', 'coin'])}<p class="lead" style="margin-top:16px">${plan.pro ? 'Nothing saved yet. After you pay, tap “I paid with this card” and your rewards add up here. It also keeps count of each card’s monthly limit.' : 'With Pro, you save each payment and your rewards add up here. It also keeps count of each card’s monthly limit.'}</p>${plan.pro ? '<button class="btn" id="topay">Find my best card</button>' : '<button class="btn" data-plan>See Pro plans</button>'}`}`;
   if ($('#topay')) $('#topay').onclick = () => go('pay');
   app.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { S.log = S.log.filter((e) => e.id !== b.dataset.del); save(); draw(); toast('Payment deleted'); });
-  if ($('#csv')) $('#csv').onclick = csv;
-}
-// ---- backup (backup.js): a file the person keeps, for a new or cleared phone ----
-const saveBox = () => `<div class="box" style="margin-top:28px"><b>Backup</b><p class="mute small" style="margin:2px 0 12px">Your cards and payments are only on this phone. Save a backup file, and open it here on a new phone. It holds your card names and spending, so keep it private.</p><div class="pair"><button class="btn alt" id="bs">Save</button>${loadBtn('btn alt', 'Restore')}</div></div>`;
-const loadBtn = (cls, t = 'Restore backup') => `<label class="${cls} load"><input type="file" id="bl" accept="application/json,.json">${t}</label>`;
-const give = (text, type, name) => { const u = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
-function bindBackup() {
-  if ($('#bs')) $('#bs').onclick = () => { give(KC_BACKUP.make(S, today()), 'application/json', `plastic-money-edge-backup-${today()}.json`); toast('Backup saved in your downloads. Keep a copy off this phone.'); };
-  if ($('#bl')) $('#bl').onchange = async (e) => {
-    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    const b = f.size < 5e6 && KC_BACKUP.read(await f.text().catch(() => '')); if (!b) return toast('That isn’t a Plastic Money Edge backup file.');
-    const was = S, n = S.mine.length, l = S.log.length; S = KC_BACKUP.merge(S, b);
-    if (!save()) { S = was; return toast('This browser couldn’t save the backup. Nothing was changed.'); }
-    const c = S.mine.length - n, p = S.log.length - l; draft = new Set(); query = bank = ''; go(S.mine.length ? 'cards' : 'start'); toast(c || p ? `Restored ${c} card${c === 1 ? '' : 's'} and ${p} payment${p === 1 ? '' : 's'}.` : 'Everything in that backup is already here.');
-  };
-}
-function csv() {
-  const rows = [['Date', 'Card', 'Place', 'Amount', 'Earned', 'Best card', 'Best card would earn'], ...S.log.map((e) => [e.date, full(card(e.card)), e.pn || (place(e.place) || {}).name || e.place, e.amount, e.value.toFixed(2), card(e.bestCard) ? full(card(e.bestCard)) : '', e.best.toFixed(2)])];
-  // A name that starts like a formula gets a ' first, so a spreadsheet shows it instead of running it
-  give('\ufeff' + rows.map((r) => r.map((x) => `"${String(x).replace(/^([=+@-])/, "'$1").replace(/"/g, '""')}"`).join(',')).join('\r\n'), 'text/csv', 'plastic-money-edge-rewards.csv');
 }
 // ---- plans ----
 const some = () => plan.pro || S.mine.length <= P.FREE ? '' : `<p class="note">Comparing ${P.FREE} of your ${S.mine.length} cards. <button class="link" data-plan>Compare all with Pro</button></p>`;
@@ -374,10 +352,7 @@ function drawLock() {
   app.innerHTML = `<div class="shut">${stage(f ? 'love' : 'sad', f ? 'Your cards are ready!' : 'I miss you!', card(S.mine[0]), 'tall')}
     <div><h2>${f ? `Start your ${P.TRIAL} free days` : 'Your Pro has ended'}</h2><p class="lead">${f ? `See the best of your ${n > 1 ? n + ' cards' : 'cards'} at every shop. No payment details needed.` : `Choose a plan to keep using the app. Yearly Pro is ₹${y.price}, about ₹${P.monthly(y)} a month.`}</p>
     <button class="btn full" data-plan>${f ? 'Start free trial' : 'See plans'}</button>
-    ${f ? `<p class="small mute" style="margin-top:14px">After ${P.TRIAL} days, the app needs a plan, from ₹${P.PLANS[0].price} a month. Nothing is charged unless you choose one.</p>` : `<p class="small mute" style="margin-top:14px">Your cards${S.log.length ? ' and saved payments' : ''} are safe on this phone and come back with your plan.</p>`}
-    ${S.log.length ? '<button class="link" id="csv">Download my saved payments</button> &nbsp; ' : ''}<button class="link" id="bs">Save a backup</button></div></div>`;
-  bindBackup();
-  if ($('#csv')) $('#csv').onclick = csv;
+    ${f ? `<p class="small mute" style="margin-top:14px">After ${P.TRIAL} days, the app needs a plan, from ₹${P.PLANS[0].price} a month. Nothing is charged unless you choose one.</p>` : `<p class="small mute" style="margin-top:14px">Your cards${S.log.length ? ' and saved payments' : ''} are safe on this phone and come back with your plan.</p>`}</div></div>`;
 }
 // A reminder on the main screen: when Pro is about to end, and after it has. "Not now" hides it for a week, or for a day in the last days.
 function remind() {

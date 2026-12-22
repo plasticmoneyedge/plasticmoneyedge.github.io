@@ -16,7 +16,6 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html`, or serve the f
 | `OWNER-GUIDE.md` | For the owner: changing rates and prices, refunds, and helping buyers. |
 | `autopay/` | Email sign-in with Google and autopay through Razorpay: a small Cloudflare Worker, with set-up steps in its README. |
 | `disclaimer.html`, `terms.html`, `refund.html`, `privacy.html`, `contact.html`, `legal.js` | Policy pages. The owner's details come from `owner` in `pro.js`. |
-| `backup.js` | Saves and restores a backup file on the person's own phone. Checks every value in the file. |
 | `tools.js` | The three calculators (minimum due, no-cost EMI, yearly fee). |
 | `art.js` | Tile colours, which picture each shop shows, card patterns and icons. No bank, network or shop logos. |
 | `pics/` | 3D pictures and the smiley (six moods, `mood_*`): Microsoft Fluent Emoji, MIT licence (`pics/LICENSE`). |
