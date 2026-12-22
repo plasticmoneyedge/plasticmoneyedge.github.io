@@ -12,8 +12,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap
 .ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 header{padding:16px 0 4px}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{border:0;background:none;padding:0;min-height:44px;font-weight:800;font-size:23px;font-stretch:112%;letter-spacing:-.4px;display:flex;align-items:center;gap:6px}
+.logo{border:0;background:none;padding:0;min-height:44px;font-weight:800;font-size:23px;font-stretch:112%;letter-spacing:-.4px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .logo i{font-style:normal;background:var(--win);color:var(--winInk);border-radius:8px;padding:0 9px;transform:rotate(-4deg)}
+@media(max-width:480px){.logo{font-size:19px;gap:5px}.logo i{padding:0 7px}}@media(max-width:359px){.logo{font-size:16.5px;letter-spacing:-.6px}.safe{font-size:13px}}
 .safe{font-size:14px;color:var(--mute);text-align:right;line-height:1.2}
 h1{font-size:clamp(39px,10.5vw,74px);line-height:.95;letter-spacing:-.025em;font-weight:800;font-stretch:108%;margin:0 0 14px;text-wrap:balance}
 h2{font-size:clamp(27px,7vw,36px);line-height:1.08;letter-spacing:-.02em;font-weight:800;font-stretch:106%;margin:18px 0 8px;text-wrap:balance}

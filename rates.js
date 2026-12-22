@@ -1,4 +1,4 @@
-// Reward rules for Konsa Card. Edit this file when a bank changes a card, then update CHECKED.
+// Reward rules for Plastic Money Edge. Edit this file when a bank changes a card, then update CHECKED.
 //
 // A card has points or cashback:
 //   pv      ₹ value of one point (leave out for cashback cards)

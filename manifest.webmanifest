@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Konsa Card?",
-  "short_name": "Konsa Card",
+  "name": "Plastic Money Edge",
+  "short_name": "Plastic Edge",
   "description": "See which of your credit cards gives the most back before you pay.",
   "start_url": "app.html",
   "scope": "./",

@@ -297,7 +297,7 @@ function drawSaved() {
   if ($('#csv')) $('#csv').onclick = () => {
     const rows = [['Date', 'Card', 'Place', 'Amount', 'Earned', 'Best card', 'Best card would earn'], ...S.log.map((e) => [e.date, full(card(e.card)), e.pn || (place(e.place) || {}).name || e.place, e.amount, e.value.toFixed(2), card(e.bestCard) ? full(card(e.bestCard)) : '', e.best.toFixed(2)])];
     const u = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\r\n')], { type: 'text/csv' })), a = document.createElement('a');
-    a.href = u; a.download = 'konsa-card-rewards.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+    a.href = u; a.download = 'plastic-money-edge-rewards.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
   };
 }
 $$('nav button').forEach((b) => b.onclick = () => { sec = ''; go(b.dataset.go); });

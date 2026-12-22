@@ -1,4 +1,4 @@
-# Konsa Card?
+# Plastic Money Edge
 
 Add your credit cards by name, pick a shop, and see the card that gives the most back. No card numbers, no login. Everything stays in the browser.
 

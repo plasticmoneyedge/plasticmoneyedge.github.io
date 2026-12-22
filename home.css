@@ -16,6 +16,7 @@ body.home{padding-bottom:0;overflow-x:clip}
 .wish b{display:block;font-size:18px;line-height:1.15}.wish span{font-size:15px;line-height:1.25;color:var(--mute);display:block;margin-top:3px}
 .wish>i,.belt i,.bar2 i,.art i{--s:50px;width:var(--s);height:var(--s);flex:none;border-radius:32%;display:grid;place-items:center;background:linear-gradient(180deg,#ffffff3d,#0000 55%),var(--t);box-shadow:inset 0 -4px 0 #00000026,inset 0 2px 0 #ffffff66}.wish>i img,.belt i img,.bar2 i img,.art i img{width:74%}
 
+.follow{text-align:center}.follow .cta{justify-content:center}
 .run p{text-wrap:balance;text-align:center;color:var(--mute);font-weight:600;padding:0 18px;margin-bottom:16px}
 .belt{display:flex;overflow:hidden}.belt div{display:flex;flex:none;animation:belt 48s linear infinite}.belt span{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding-right:30px;white-space:nowrap}
 @keyframes belt{to{transform:translateX(-100%)}}
@@ -65,4 +66,5 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
   .calc{grid-template-columns:1fr 1fr;gap:44px}.faq{grid-template-columns:.8fr 1.2fr;gap:60px}#fq{display:block}#fq .who{width:200px;margin-top:20px}
   .last{grid-template-columns:1.2fr .8fr;padding:0 0 0 56px;align-items:center}#bye{height:330px}#bye .who{width:256px;margin-top:37px}
 }
+@media(max-width:400px){.btn.go{padding:6px 12px;font-size:15px;white-space:nowrap}}
 @media(max-width:359px){.show .stage.tall .who{width:158px;right:3%}.show .stage.tall .say{font-size:19px;max-width:96px;min-width:0;padding:9px 11px}.btn.go{white-space:nowrap;padding:6px 11px;font-size:15px}.gap{grid-template-columns:78px minmax(0,1fr);gap:6px 10px}.gap .who{width:76px}.gap strong{font-size:38px}}
