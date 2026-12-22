@@ -26,7 +26,7 @@ A new shop goes in `SECTIONS` in `rates.js` (1 online only, 0 in shops only, 2 b
 People can add any card or shop we don't list. Both are saved only in their browser.
 
 ## Plans
-₹80 for 1 month, ₹400 for 6, ₹666 for 12. Plans stay hidden and every feature stays open until `SET` in `pro.js` has a UPI ID (`upi`) or a payment link for every plan (`links`).
+₹100 for 1 month, ₹400 for 6, ₹666 for 12. Plans stay hidden and every feature stays open until `SET` in `pro.js` has a UPI ID (`upi`) or a payment link for every plan (`links`).
 
 1. Someone pays, then sends their payment reference to `contact`.
 2. Check that the money arrived. Open `keys.html`, choose the plan and start date, and send them the key.

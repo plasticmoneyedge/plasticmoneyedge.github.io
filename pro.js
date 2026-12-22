@@ -9,7 +9,7 @@
     blocked: [],    // IDs of keys to switch off, for example after a refund: ['K3X9Q']
     pub: 'BP2bM8I_uDppm6bkI1kCbq-y3tvKiHwEOniqtmgUVrRzqjZEszE0aHTeJLLFJz6HlejdsqeDUBXqEFlbdwCSbY4', // checks keys. Its secret half makes them, in keys.html
   }, root.KC_SELL);
-  const TRIAL = 15, FREE = 3, PLANS = [{ m: 1, name: '1 month', price: 80 }, { m: 6, name: '6 months', price: 400 }, { m: 12, name: '12 months', price: 666 }];
+  const TRIAL = 15, FREE = 3, PLANS = [{ m: 1, name: '1 month', price: 100 }, { m: 6, name: '6 months', price: 400 }, { m: 12, name: '12 months', price: 666 }];
   const on = !!(SET.upi || PLANS.every((p) => SET.links[p.m]));
   const saving = (p) => PLANS[0].price * p.m - p.price, monthly = (p) => Math.round(p.price / p.m);
 

@@ -119,7 +119,7 @@ const T = {
 Object.assign(T, {
   'plan prices and dates'() {
     const P = require('./pro.js');
-    assert.deepEqual(P.PLANS.map((p) => [p.m, p.price, P.saving(p), P.monthly(p)]), [[1, 80, 0, 80], [6, 400, 80, 67], [12, 666, 294, 56]]);
+    assert.deepEqual(P.PLANS.map((p) => [p.m, p.price, P.saving(p), P.monthly(p)]), [[1, 100, 0, 100], [6, 400, 200, 67], [12, 666, 534, 56]]);
     assert.equal(P.last('2026-12-22', 1), '2027-01-21'); assert.equal(P.last('2027-01-31', 1), '2027-02-28'); assert.equal(P.last('2027-01-01', 12), '2027-12-31'); assert.equal(P.last('2027-08-31', 6), '2028-02-29');
   },
   'plans stay off until there is a way to pay'() { const P = require('./pro.js'); if (!P.SET.upi && !Object.keys(P.SET.links).length) assert.equal(P.state({ trial: '2020-01-01', seen: '', keys: [] }, '2026-12-22').pro, true); },
