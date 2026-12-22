@@ -1,4 +1,4 @@
-const { CARDS, PLACES, CHECKED } = KC_DATA, { pic, face, genie, stage, tile, shows, icon, inr, esc } = KC_ART, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const { CARDS, PLACES, CHECKED } = KC_DATA, { pic, face, buddy, stage, tile, shows, icon, inr, esc } = KC_ART, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 document.body.insertAdjacentHTML('afterbegin', KC_ART.DEFS);
 const card = (id) => CARDS.find((c) => c.id === id), at = (id) => { const p = PLACES.find((x) => x.id === id); return { ...p, online: p.where !== 0 }; };
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), full = (c) => c.bank + ' ' + c.name;
@@ -11,7 +11,7 @@ let saved = {}; try { saved = JSON.parse(localStorage.getItem('kc.v1') || '{}') 
 const old = (Array.isArray(saved.mine) ? saved.mine : []).filter(card);
 if (saved.mine && saved.mine.length) $$('.cta .btn:first-child,.last .btn').forEach((b) => { b.textContent = 'Open my wallet'; });
 
-// ---- hero: the genie answers one example after another, worked out by the same engine as the app ----
+// ---- hero: one example after another, worked out by the same engine as the app ----
 const LINES = [
   ['zepto', 1200, 'Doodh, bread, cashback.'], ['swiggy', 600, 'Biryani bhi, bachat bhi.'], ['myntra', 2000, 'New kurta. Right card.'],
   ['billgpay', 3000, 'Bijli bill se bhi kamai.'], ['amazon', 2500, 'Cart ready. Card ready.'],
@@ -20,7 +20,7 @@ const CREW = ['sbi-cashback', 'hdfc-millennia', 'axis-ace', 'axis-flipkart', 'hd
 let turn = 0;
 function hero() {
   const [id, amt, line] = LINES[turn % LINES.length], p = at(id), b = KC.rank(CREW, p, amt, {})[0];
-  $('#show').innerHTML = `${stage(turn % 2 ? 'happy' : 'love', `${inr(b.value)} back!`, b.card, 'tall')}<div class="wish">${tileOf(p)}<div><b>${line}</b><span>${inr(amt)} at ${esc(p.name)}: ${esc(full(b.card))}</span></div></div>`;
+  $('#show').innerHTML = `${stage(['hi', 'love', 'happy'][turn % 3], `${inr(b.value)} back!`, b.card, 'tall')}<div class="wish">${tileOf(p)}<div><b>${line}</b><span>${inr(amt)} at ${esc(p.name)}: ${esc(full(b.card))}</span></div></div>`;
   if (turn) $$('#show .who').forEach((e) => { e.style.animation = 'none'; });
 }
 hero();
@@ -66,9 +66,9 @@ const MIX = [['amazon', 18], ['flipkart', 8], ['online', 10], ['blinkit', 16], [
 function year() {
   const m = +$('#mon').value; $('#monv').textContent = inr(m); fill($('#mon'));
   const cs = [...have].map(card), sp = MIX.map(([id, s]) => [at(id), m * s / 100]), box = $('#gap');
-  if (cs.length < 2) { box.innerHTML = `${genie('sly')}<p>Pick two or more cards above, and I’ll compare.</p>`; return; }
+  if (cs.length < 2) { box.innerHTML = `${buddy('sly')}<p>Pick two or more cards above, and I’ll compare.</p>`; return; }
   const get = (l) => KC.year(l, sp, { opts: ctx.opts }).rewards, ones = cs.map((c) => [c, get([c])]).sort((a, b) => b[1] - a[1]), best = Math.max(get(cs), ones[0][1]), gap = best - ones[0][1];
-  box.innerHTML = `${genie(gap >= 500 ? 'shock' : 'happy')}<div><p>${gap >= 1 ? 'You could miss' : 'You miss nothing'}</p><strong>${inr(gap)}</strong><p>a year by using only ${esc(full(ones[0][0]))}</p></div>
+  box.innerHTML = `${buddy(gap >= 500 ? 'shock' : 'happy')}<div><p>${gap >= 1 ? 'You could miss' : 'You miss nothing'}</p><strong>${inr(gap)}</strong><p>a year by using only ${esc(full(ones[0][0]))}</p></div>
     <dl><div><dt>Only that card</dt><dd>${inr(ones[0][1])}</dd><i style="width:${best ? ones[0][1] / best * 100 : 0}%"></i></div><div><dt>Best card each time</dt><dd>${inr(best)}</dd><i class="full" style="width:100%"></i></div></dl>`;
 }
 $('#mon').oninput = year;
@@ -76,9 +76,9 @@ $('#mon').oninput = year;
 // ---- pictures ----
 $('#h1').innerHTML = `${face(card('axis-ace'), 0, 'x1')}${face(card('sbi-cashback'), 0, 'x2')}`;
 $('#h2').innerHTML = ['amazon', 'swiggy', 'uber', 'zepto', 'myntra', 'iocl'].map((i) => tileOf(at(i))).join('');
-$('#h3').innerHTML = genie('love') + pic('coin', 'c1') + pic('coin', 'c2') + pic('sparkles', 'c3');
+$('#h3').innerHTML = buddy('hi') + pic('coin', 'c1') + pic('coin', 'c2') + pic('sparkles', 'c3');
 $('#t1').innerHTML = pic('calendar'); $('#t2').innerHTML = pic('phone'); $('#t3').innerHTML = pic('trophy');
-$('#fq').innerHTML = genie('sly'); $('#bye').innerHTML = genie('happy') + pic('coin', 'c1') + pic('coin', 'c2') + pic('sparkles', 'c3');
+$('#fq').innerHTML = buddy('sly'); $('#bye').innerHTML = buddy('hi') + pic('coin', 'c1') + pic('coin', 'c2') + pic('sparkles', 'c3');
 
 // ---- calculators ----
 const long = (m) => { const y = Math.floor(m / 12), r = m % 12; return [y && `${y} year${y > 1 ? 's' : ''}`, r && `${r} month${r > 1 ? 's' : ''}`].filter(Boolean).join(' '); };

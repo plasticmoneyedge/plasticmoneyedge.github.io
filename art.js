@@ -1,5 +1,5 @@
 // Colours, pictures, card patterns and icons. No bank, network or shop logos anywhere.
-// Pictures are Microsoft's Fluent Emoji (MIT, see pics/LICENSE). The genie's six moods are redrawn from it.
+// Pictures are Microsoft's Fluent Emoji (MIT, see pics/LICENSE).
 (function (root) {
   // Tile colour of each shop
   const TILE = {
@@ -30,7 +30,7 @@
     tanishq: 'ring', caratlane: 'diamond', titan: 'watch', jeweller: 'beads', insurance: 'umbrella', rent: 'house', school: 'cap', tax: 'govt', wallet: 'purse', online: 'web', shop: 'store',
   };
   const CATPIC = { food: 'noodles', dining: 'plate', grocery: 'basket', shopping: 'bags', fashion: 'dress', electronics: 'laptop', dept: 'mall', movies: 'popcorn', cab: 'taxi', flight: 'plane', hotel: 'hotel', ota: 'suitcase', rail: 'train', pharmacy: 'pill', fuel: 'pump', utility: 'bulb', telecom: 'signal', insurance: 'umbrella', rent: 'house', education: 'cap', govt: 'govt', wallet: 'purse', jewellery: 'ring', other: 'star' };
-  const EXTRA = ['coin', 'sparkles', 'search', 'clock', 'trophy', 'shield', 'genie_hi', 'genie_happy', 'genie_love', 'genie_sly', 'genie_sad', 'genie_shock'];
+  const EXTRA = ['coin', 'sparkles', 'search', 'clock', 'trophy', 'shield', 'mood_hi', 'mood_happy', 'mood_love', 'mood_sly', 'mood_sad', 'mood_shock'];
   const shows = (p) => SHOWS[p.id] || CATPIC[p.cat] || 'star';
   const SRC = root.KC_PICS || {}; // the single-file preview fills this in
   const pic = (n, c = '') => `<img class="${c}" src="${SRC[n] || `pics/${n}.webp`}" alt="" draggable="false">`;
@@ -62,10 +62,10 @@
   const inr = (n) => { n = Math.abs(n) < 0.005 ? 0 : n; return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: n > 0 && n < 10 && n % 1 ? 2 : 0 }); };
   const bg = (c) => `--a:${c.col[0]};--b:${c.col[1]}`;
   const face = (c, mini, cls = '', style = '') => `<div class="face${mini ? ' mini' : ''} ${cls}" style="${bg(c)};${style}" ${mini ? 'aria-hidden="true"' : ''}><svg class="pt"><use href="#pt${pattern(c.id)}"/></svg><i class="sh"></i>${mini ? '' : `<small>${esc(c.bank)}</small><b>${esc(c.name)}</b><svg class="chip" viewBox="0 0 44 34" aria-hidden="true"><use href="#chip"/></svg><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><use href="#tap"/></svg>`}</div>`;
-  // The genie holds up the best card. His mood follows the reward: hi, happy, love, sly, sad, shock.
-  const genie = (mood, c = '') => pic('genie_' + mood, 'who ' + c);
-  const stage = (mood, say, c, cls = '', bits = ['coin', 'sparkles', 'coin']) => `<div class="stage ${cls}">${bits.map((b, i) => pic(b, 'bit b' + i)).join('')}${genie(mood)}${c ? face(c, 0, 'up') : ''}<div class="say">${say}</div></div>`;
+  // The smiley behind the best card. Its mood follows the reward: hi, happy, love, sly, sad, shock.
+  const buddy = (mood, c = '') => pic('mood_' + mood, 'who ' + c);
+  const stage = (mood, say, c, cls = '', bits = ['coin', 'sparkles', 'coin']) => `<div class="stage ${cls}">${bits.map((b, i) => pic(b, 'bit b' + i)).join('')}${buddy(mood)}${c ? face(c, 0, 'up') : ''}<div class="say">${say}</div></div>`;
 
-  const api = { esc, inr, bg, face, genie, stage, TILE, KIND, tile, shows, pic, FILES, icon, SEC, CATPIC, DEFS, pattern };
+  const api = { esc, inr, bg, face, buddy, stage, TILE, KIND, tile, shows, pic, FILES, icon, SEC, CATPIC, DEFS, pattern };
   if (typeof module !== 'undefined') module.exports = api; else root.KC_ART = api;
 })(this);

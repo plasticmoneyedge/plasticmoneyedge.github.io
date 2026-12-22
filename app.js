@@ -1,4 +1,4 @@
-const { CARDS, SECTIONS, PLACES, CATS, CHECKED } = KC_DATA, { icon, pic, tile, shows, SEC, CATPIC, bg, face, genie, stage, esc, inr } = KC_ART, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
+const { CARDS, SECTIONS, PLACES, CATS, CHECKED } = KC_DATA, { icon, pic, tile, shows, SEC, CATPIC, bg, face, buddy, stage, esc, inr } = KC_ART, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 document.body.insertAdjacentHTML('afterbegin', KC_ART.DEFS);
 $('#checked').textContent = CHECKED;
 const pct = (n) => +n.toFixed(2) + '%', short = (n) => +n.toFixed(n < 1 ? 2 : 1) + '%';
@@ -53,7 +53,7 @@ function draw() {
 // ---- choose cards ----
 function drawPick() {
   const first = view === 'start', demo = ['sbi-cashback', 'hdfc-millennia', 'axis-ace'].map((id) => CARDS.find((c) => c.id === id)), ex = KC.rank(demo, at('zepto', true), 1200, {})[0];
-  app.innerHTML = `${first ? `<section class="hero"><div><h1>Which card should you pay with?</h1><p class="lead">Tell us which credit cards you have. Pick a shop, and the genie holds up the one that gives the most back.</p><button class="btn" id="jump">Pick my cards</button></div>
+  app.innerHTML = `${first ? `<section class="hero"><div><h1>Which card should you pay with?</h1><p class="lead">Tell us which credit cards you have. Pick a shop, and see the one that gives the most back.</p><button class="btn" id="jump">Pick my cards</button></div>
       <figure>${stage('love', `${inr(ex.value)} back!`, ex.card, 'tall')}<figcaption>Example: ₹1,200 at Zepto, best of three cards</figcaption></figure></section><h2 id="mine">Which cards do you have?</h2>` : `<h2>Add or change cards</h2><p class="mute">Tap every card you have, then save.</p>`}
     <div class="field find"><label for="q">Find your card</label><div class="find">${icon('find')}<input id="q" type="search" placeholder="Millennia, Flipkart, Kotak…" value="${esc(query)}" autocomplete="off"></div></div>
     <div class="strip" id="banks" role="group" aria-label="Show one bank"></div><div id="grid"></div><div class="dock"><button class="btn full" id="done"></button></div>`;
