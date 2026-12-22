@@ -1,4 +1,4 @@
-// Works out what a card earns on one payment. No page code here, so it can be tested with node (test.js).
+// Works out what a card earns on one payment.
 (function (root) {
   const EPS = 1e-9;
   const raw = (r, amt, pv) => (r.pct != null ? amt * r.pct / 100 : Math.floor(amt / r.per + EPS) * r.pts * pv);

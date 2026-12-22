@@ -2,7 +2,7 @@
 (function (root) {
   const SET = Object.assign({
     // Plans stay hidden, and every feature stays open, until there is a way to pay: fill in auto, upi, or a payment link for every plan.
-    auto: '',       // sign-in and autopay: the address of autopay/worker.js, for example https://pme-autopay.name.workers.dev
+    auto: '',       // sign-in and autopay address
     google: '',     // the Google client ID that goes with it, ending in .apps.googleusercontent.com
     owner: { name: '', email: '', phone: '', address: '' }, // shown on the contact and policy pages. Razorpay asks for these
     upi: '',        // your UPI ID, for example name@bank

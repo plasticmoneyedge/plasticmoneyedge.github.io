@@ -1,4 +1,4 @@
-// The three calculators on the home page. Plain sums, tested in test.js.
+// The three calculators on the home page.
 (function (root) {
   const GST = 0.18;
   // Months to clear a bill with no new spending. rate = % a month. pay(balance) = that month's payment.

@@ -397,7 +397,7 @@ function planSheet(why) {
   $('#pu').onclick = () => useKey($('#pk').value);
   show(); if (d.open) d.scrollTop = 0; else sheet(d);
 }
-// ---- sign-in and autopay (autopay/worker.js talks to Google and Razorpay) ----
+// ---- sign-in and autopay ----
 const ask = async (what, body) => { const r = await fetch(P.SET.auto + what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: mem.user && mem.user.pass, ...body }) }); if (!r.ok) throw Object.assign(new Error(what), { status: r.status }); return r.json(); };
 const loaded = {}, script = (u) => loaded[u] || (loaded[u] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { delete loaded[u]; s.remove(); no(); }; document.head.append(s); }));
 // Google doesn't allow sign-in inside other apps' browsers, such as Instagram's
