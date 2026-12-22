@@ -2,6 +2,9 @@
 <html lang="en-IN">
 <head>
 <meta charset="utf-8">
+<!-- The browser loads only what is listed here. app.html also allows Google sign-in and Razorpay. Put the autopay address after connect-src. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://*.razorpay.com; img-src 'self' data: https://*.razorpay.com; font-src 'self' https://*.razorpay.com; connect-src 'self' https://accounts.google.com/gsi/ https://*.razorpay.com; frame-src https://accounts.google.com/gsi/ https://*.razorpay.com; manifest-src 'self'; worker-src 'self'; form-action 'self' https://*.razorpay.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Plastic Money Edge: pay with the right credit card</title>
 <meta name="description" content="Add your credit cards by name and see which one gives the most back before you pay. No card numbers.">
@@ -29,6 +32,7 @@
 <script src="engine.js"></script>
 <script src="art.js"></script>
 <script src="deck.js"></script>
+<script src="backup.js"></script>
 <script src="pro.js"></script>
 <script src="app.js"></script>
 </body>

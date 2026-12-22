@@ -1,5 +1,5 @@
 // Sign-in and autopay helper for Plastic Money Edge. Runs on Cloudflare Workers. Set-up steps: README.md in this folder.
-// It saves only an email, the day the trial started and the autopay's ID. Razorpay knows who has paid, and this turns that into a Pro key.
+// It saves only an email, a scrambled phone code, the day the trial started and the autopay's ID. Razorpay knows who has paid, and this turns that into a Pro key.
 // Settings (never write them in this file): GOOGLE_ID, RZP_ID, RZP_SECRET, PRO_SECRET, PLAN_1, PLAN_6, PLAN_12, SITE,
 // BLOCKED (emails without Pro, separated by commas), and a KV storage named DB
 const COUNT = { 1: 120, 6: 20, 12: 10 }; // payments before the autopay ends: ten years
@@ -83,10 +83,11 @@ export async function handle(req, env, now = Math.floor(Date.now() / 1000)) {
       const email = await google(env, d.token, now), h = 't:' + await hex(email);
       const u = await env.DB.get('u:' + email, 'json');
       if (!u) {
-        // One trial per email, even if the account is deleted and made again
-        const day = ymd(now).replace(/(....)(..)(..)/, '$1-$2-$3'), trial = await env.DB.get(h) || day;
-        await env.DB.put(h, trial); await env.DB.put('u:' + email, JSON.stringify({ trial, since: day }));
-        return send({ pass: await pass(env, email, trial, now), email, trial, auto: null });
+        // One trial per email, even if the account is deleted and made again, and one per phone. The phone's code is random, and only its hash is kept.
+        const f = /^[a-f0-9]{32}$/.test(d.phone) && 'p:' + await hex(d.phone), own = await env.DB.get(h), other = !own && f && await env.DB.get(f);
+        const day = ymd(now).replace(/(....)(..)(..)/, '$1-$2-$3'), trial = own || other || day;
+        await env.DB.put(h, trial); if (f && !other) await env.DB.put(f, trial); await env.DB.put('u:' + email, JSON.stringify({ trial, since: day }));
+        return send({ pass: await pass(env, email, trial, now), email, trial, used: !!other, auto: null });
       }
       return send({ pass: await pass(env, email, u.trial, now), ...(await account(env, { email, trial: u.trial, at: now }, now)) });
     }

@@ -16,7 +16,7 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html`, or serve the f
 | `OWNER-GUIDE.md` | For the owner: changing rates and prices, refunds, and helping buyers. |
 | `autopay/` | Email sign-in with Google and autopay through Razorpay: a small Cloudflare Worker, with set-up steps in its README. |
 | `disclaimer.html`, `terms.html`, `refund.html`, `privacy.html`, `contact.html`, `legal.js` | Policy pages. The owner's details come from `owner` in `pro.js`. |
-| `keys.html` | For the owner: makes a Pro key after someone pays. Needs the secret key, which is never saved in this folder. |
+| `backup.js` | Saves and restores a backup file on the person's own phone. Checks every value in the file. |
 | `tools.js` | The three calculators (minimum due, no-cost EMI, yearly fee). |
 | `art.js` | Tile colours, which picture each shop shows, card patterns and icons. No bank, network or shop logos. |
 | `pics/` | 3D pictures and the smiley (six moods, `mood_*`): Microsoft Fluent Emoji, MIT licence (`pics/LICENSE`). |
@@ -34,7 +34,7 @@ People can add any card or shop we don't list. Both are saved only in their brow
 With autopay, keys are made and renewed automatically. Without it:
 
 1. Someone pays, then sends their payment reference to `contact`.
-2. Check that the money arrived. Open `keys.html`, choose the plan and start date, and send them the key.
+2. Check that the money arrived. Open the key maker (the owner's own file, not in this folder), choose the plan and start date, and send them the key.
 3. For a refund, add the key's 5-letter ID to `blocked`.
 
 Without sign-in, this runs on trust: clearing the browser restarts the trial, and a shared key works on more than one phone. Block a key that leaks. Losing the secret key means making a new pair, and then old keys stop working.

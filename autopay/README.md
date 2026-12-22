@@ -35,9 +35,10 @@ Use a computer if you can. Menu names may change a little.
 
 ## 4. The website
 1. In `pro.js`, set `auto` to the worker's address and `google` to the Client ID.
-2. In Test mode, on your own phone: sign in, start autopay, cancel it, then sign in on a second phone. Check that each step shows in the Razorpay dashboard.
-3. Make the plans and API key again in Razorpay's **Live** mode and change them in Cloudflare.
-4. Make one real payment, cancel it and refund it.
+2. In `app.html`, find `connect-src 'self'` near the top and add the worker's address after it, with a space before it. Without this, the browser blocks sign-in. `node test.js` checks it.
+3. In Test mode, on your own phone: sign in, start autopay, cancel it, then sign in on a second phone. Check that each step shows in the Razorpay dashboard.
+4. Make the plans and API key again in Razorpay's **Live** mode and change them in Cloudflare.
+5. Make one real payment, cancel it and refund it.
 
 If you change a price, make a new Razorpay plan too. `pro.js` is only what people see. The Razorpay plan is what they pay.
 

@@ -138,6 +138,20 @@ Object.assign(T, {
     assert.deepEqual([ok.m, ok.start, ok.end], [6, '2026-12-22', '2027-06-21']);
     assert.equal(await P.check(key.replace('20270621', '20290621'), pub), null); assert.equal(await P.check(key), null); assert.equal(await P.check('PME-hello', pub), null);
   },
+  'backup: comes back the same, and a harmful file brings nothing in'() {
+    const B = require('./backup.js'), X = '"><img src=x onerror=alert(1)>', e = { id: 'a1', date: '2026-12-01', card: 'sbi-cashback', place: 'amazon', pn: 'Amazon', amount: 1000, value: 50, best: 50, bestCard: 'sbi-cashback', grp: 'online', special: 50, base: 0 };
+    const S = { mine: ['sbi-cashback', 'own-abc'], own: [{ id: 'own-abc', name: 'My card', bank: 'Bank', online: 2, shop: 1, cap: 0, bills: false, extra: [{ place: 'zepto', pct: 5 }] }], sites: [{ id: 'site-x1', name: 'Shop', cat: 'food', where: 2, own: true }], opts: { 'icici-amazon': { prime: false } }, log: [e], plan: { amazon: 3000 }, pass: 'private' };
+    const b = B.read(B.make(S, '2026-12-22')); for (const k of ['mine', 'own', 'sites', 'opts', 'log', 'plan']) assert.deepEqual(b[k], S[k], k); assert(!B.make(S, '').includes('private'));
+    const phone = { mine: ['hdfc-swiggy'], own: [], sites: [], opts: {}, log: [e, { ...e, id: 'b2', date: '2026-11-01' }], plan: null, amount: 7 }, m = B.merge(phone, b); assert.deepEqual([m.mine, m.log.map((x) => x.id), m.amount], [['hdfc-swiggy', 'sbi-cashback', 'own-abc'], ['b2', 'a1'], 7]);
+    for (const t of ['', 'x', '[]', 'null', '{"app":"other","v":1}', '{"app":"plastic-money-edge","v":1}']) assert.equal(B.read(t), null);
+    const bad = B.read(JSON.stringify({ app: 'plastic-money-edge', v: 1, mine: ['sbi-cashback', X, ['sbi-cashback'], 5], own: [{ ...S.own[0], id: X }, { ...S.own[0], id: 'own-n', name: '4111 1111 1111 1111' }, { ...S.own[0], id: 'own-o', online: X, extra: [{ place: X, pct: X }] }], sites: [{ id: 'site-a', name: 'a', cat: 'constructor' }, { id: ['site-a'], name: 'a', cat: 'food' }], opts: { 'icici-amazon': { prime: X, pv: X }, __proto__: { a: 1 } }, log: [{ ...e, id: X }, { ...e, date: X }, { ...e, date: '2026-13-01' }, { ...e, card: X }, { ...e, amount: X }, { ...e, place: X, grp: X, value: X, best: X, bestCard: X }], plan: { [X]: 5, amazon: X } }));
+    assert(!JSON.stringify(bad).includes('<img')); assert.deepEqual([bad.mine, bad.own.length, bad.own[0].online, bad.sites, bad.opts, bad.log.length, bad.log[0].place, bad.plan], [['sbi-cashback'], 1, 0, [], {}, 1, 'other', null]);
+  },
+  'browser safety rule: on every page, and it allows what is switched on'() {
+    const fs = require('fs'), P = require('./pro.js'), pages = fs.readdirSync(__dirname).filter((f) => f.endsWith('.html')); assert(pages.length >= 7);
+    for (const f of pages) { const h = fs.readFileSync(__dirname + '/' + f, 'utf8'), c = (h.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1]; assert(c, f); assert(!/script-src[^;]*(unsafe|\*[ ;])/.test(c), f); assert(!/<script(?! src="[\w.]+")|\son\w+=/.test(h), f + ' has code inside the page'); if (f === 'app.html' && P.SET.auto) assert(c.includes(new URL(P.SET.auto).origin), 'Add the autopay address after connect-src in app.html'); }
+    assert(!pages.includes('keys.html'));
+  },
   async 'helper: sign in, trial, autopay, renewal, cancel, block and delete'() {
     const W = await import('./autopay/worker.js'), P = require('./pro.js'), s = globalThis.crypto.subtle, b = (x) => Buffer.from(x).toString('base64url'), EC = { name: 'ECDSA', namedCurve: 'P-256' }, RS = { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };
     const [a, g, bad] = await Promise.all([s.generateKey(EC, true, ['sign', 'verify']), s.generateKey(RS, true, ['sign', 'verify']), s.generateKey(RS, true, ['sign', 'verify'])]), pub = b(await s.exportKey('raw', a.publicKey)), SITE = 'https://site.test';
@@ -171,6 +185,10 @@ Object.assign(T, {
       assert.equal((await ask('/me', { pass }, at('2027-03-07'))).auto, null);
       assert.equal((await ask('/forget', { pass }, at('2027-03-07'))).ok, true); assert.equal((await ask('/me', { pass }, at('2027-03-07'))).code, 401); assert(!JSON.stringify(kv).includes('me@x.in'));
       assert.equal((await ask('/login', { token: await token({ exp: at('2027-03-08') }) }, at('2027-03-07'))).trial, '2026-12-22'); // no second trial
+      // One trial per phone: another email gets the first one's dates, and an email with its own trial keeps it
+      const T = (e, phone, day) => token({ email: e, exp: at('2099-01-01') }).then((token) => ask('/login', { token, phone }, at(day))), F = 'ab'.repeat(16); let z = await T('p1@x.in', F, '2027-04-01'); assert.deepEqual([z.trial, z.used], ['2027-04-01', false]);
+      z = await T('p2@x.in', F, '2027-05-01'); assert.deepEqual([z.trial, z.used], ['2027-04-01', true]); z = await T('p2@x.in', 'cd'.repeat(16), '2027-05-02'); assert.equal(z.trial, '2027-04-01'); z = await T('p3@x.in', 'cd'.repeat(16), '2027-05-02'); assert.deepEqual([z.trial, z.used], ['2027-05-02', false]);
+      z = await T('p4@x.in', "x' or 1", '2027-05-03'); assert.equal(z.used, false); assert(!JSON.stringify(kv).includes(F));
     } finally { globalThis.fetch = real; }
   },
 });

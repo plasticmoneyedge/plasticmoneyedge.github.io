@@ -60,8 +60,11 @@ Remove their email from `BLOCKED` if they buy again.
 3. If it is, ask them to sign out and sign in again.
 4. If sign-in doesn't open, they may be inside Instagram. Ask them to open the website in Chrome.
 
+## Someone says "this phone has already used its free trial"
+Each phone gets one free trial. If it is an honest mistake, such as a shared family phone, make them a free key as below. Anyone with a plan can sign in on any phone.
+
 ## Give someone Pro for free
-1. Open https://plasticmoneyedge.github.io/keys.html and paste your private key.
+1. On a computer, open your file `plastic-money-edge-key-maker.html` in Chrome and paste your private key. The file isn't on the website, so keep a copy with your private key.
 2. Choose the plan and start date. Type `gift` and their name as the reference.
 3. Send them the message it makes.
 

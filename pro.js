@@ -11,7 +11,7 @@
     links: {},      // or payment page links: { 1: 'https://…', 6: 'https://…', 12: 'https://…' }
     contact: 'https://www.instagram.com/the_plasticmoney_edge/', // where buyers ask for their key: https link, https://wa.me/91… or mailto:…
     blocked: [],    // IDs of keys to switch off, for example after a refund: ['K3X9Q']
-    pub: 'BP2bM8I_uDppm6bkI1kCbq-y3tvKiHwEOniqtmgUVrRzqjZEszE0aHTeJLLFJz6HlejdsqeDUBXqEFlbdwCSbY4', // checks keys. Its secret half makes them, in keys.html
+    pub: 'BP2bM8I_uDppm6bkI1kCbq-y3tvKiHwEOniqtmgUVrRzqjZEszE0aHTeJLLFJz6HlejdsqeDUBXqEFlbdwCSbY4', // checks keys. Its secret half makes them, in the owner's key maker file
   }, root.KC_SELL);
   const TRIAL = 15, FREE = 3, PLANS = [{ m: 1, name: '1 month', price: 100, every: 'every month' }, { m: 6, name: '6 months', price: 400, every: 'every 6 months' }, { m: 12, name: '12 months', price: 666, every: 'every year' }];
   const once = !!(SET.upi || PLANS.every((p) => SET.links[p.m])), login = !!(SET.auto && SET.google), on = login || once;
