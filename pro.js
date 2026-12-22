@@ -2,7 +2,9 @@
 (function (root) {
   const SET = Object.assign({
     // Plans stay hidden, and every feature stays open, until there is a way to pay: fill in auto, upi, or a payment link for every plan.
-    auto: '',       // autopay: the address of autopay/worker.js, for example https://pme-autopay.name.workers.dev
+    auto: '',       // sign-in and autopay: the address of autopay/worker.js, for example https://pme-autopay.name.workers.dev
+    google: '',     // the Google client ID that goes with it, ending in .apps.googleusercontent.com
+    owner: { name: '', email: '', phone: '', address: '' }, // shown on the contact and policy pages. Razorpay asks for these
     upi: '',        // your UPI ID, for example name@bank
     payee: 'Plastic Money Edge',
     links: {},      // or payment page links: { 1: 'https://…', 6: 'https://…', 12: 'https://…' }
@@ -11,7 +13,7 @@
     pub: 'BP2bM8I_uDppm6bkI1kCbq-y3tvKiHwEOniqtmgUVrRzqjZEszE0aHTeJLLFJz6HlejdsqeDUBXqEFlbdwCSbY4', // checks keys. Its secret half makes them, in keys.html
   }, root.KC_SELL);
   const TRIAL = 15, FREE = 3, PLANS = [{ m: 1, name: '1 month', price: 100, every: 'every month' }, { m: 6, name: '6 months', price: 400, every: 'every 6 months' }, { m: 12, name: '12 months', price: 666, every: 'every year' }];
-  const once = !!(SET.upi || PLANS.every((p) => SET.links[p.m])), on = !!SET.auto || once;
+  const once = !!(SET.upi || PLANS.every((p) => SET.links[p.m])), login = !!(SET.auto && SET.google), on = login || once;
   const saving = (p) => PLANS[0].price * p.m - p.price, monthly = (p) => Math.round(p.price / p.m);
 
   // Dates are plain YYYY-MM-DD text
@@ -47,11 +49,11 @@
     if (!on) return { pro: true, kind: 'off' };
     const now = saved.seen > today ? saved.seen : today; // turning the phone's date back doesn't add days
     const later = saved.keys.filter((k) => !SET.blocked.includes(k.id)).map((k) => k.end).sort().pop();
-    const end = saved.trial ? add(saved.trial, TRIAL - 1) : add(now, TRIAL - 1);
+    const end = saved.trial ? add(saved.trial, TRIAL - 1) : login ? '' : add(now, TRIAL - 1); // with sign-in, the trial starts there
     if (later >= now) return { pro: true, kind: 'paid', end: later, next: add(later, 1) };
     if (end >= now) return { pro: true, kind: 'trial', end, left: gap(now, end) + 1, next: add(end, 1) };
-    return { pro: false, kind: 'free', next: now };
+    return { pro: false, kind: 'free', next: now, fresh: !end };
   }
-  root.KC_PRO = { SET, TRIAL, FREE, PLANS, on, once, saving, monthly, add, last, read, check, make, state };
+  root.KC_PRO = { SET, TRIAL, FREE, PLANS, on, once, login, saving, monthly, add, last, read, check, make, state };
   if (typeof module !== 'undefined') module.exports = root.KC_PRO;
 })(typeof window !== 'undefined' ? window : globalThis);

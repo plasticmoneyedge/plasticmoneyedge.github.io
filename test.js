@@ -138,25 +138,39 @@ Object.assign(T, {
     assert.deepEqual([ok.m, ok.start, ok.end], [6, '2026-12-22', '2027-06-21']);
     assert.equal(await P.check(key.replace('20270621', '20290621'), pub), null); assert.equal(await P.check(key), null); assert.equal(await P.check('PME-hello', pub), null);
   },
-  async 'autopay helper: start, check, renew, cancel'() {
-    const W = await import('./autopay/worker.js'), P = require('./pro.js'), s = globalThis.crypto.subtle, b = (x) => Buffer.from(x).toString('base64url');
-    const a = await s.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']), pub = b(await s.exportKey('raw', a.publicKey)), SITE = 'https://site.test';
-    const env = { RZP_ID: 'rzp', RZP_SECRET: 's', PRO_SECRET: b(await s.exportKey('pkcs8', a.privateKey)), PLAN_1: 'plan_1', PLAN_6: 'plan_6', PLAN_12: 'plan_12', SITE }, now = Date.parse('2026-12-22T12:00+05:30') / 1000, at = (d) => Date.parse(d + 'T06:00+05:30') / 1000;
-    let sub, sent; const real = globalThis.fetch; globalThis.fetch = async (u, o) => { sent = o.body && JSON.parse(o.body); if (/cancel$/.test(u)) sub = { ...sub, status: 'cancelled' }; return new Response(JSON.stringify(sub), { status: sub ? 200 : 400 }); };
+  async 'helper: sign in, trial, autopay, renewal, cancel, block and delete'() {
+    const W = await import('./autopay/worker.js'), P = require('./pro.js'), s = globalThis.crypto.subtle, b = (x) => Buffer.from(x).toString('base64url'), EC = { name: 'ECDSA', namedCurve: 'P-256' }, RS = { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };
+    const [a, g, bad] = await Promise.all([s.generateKey(EC, true, ['sign', 'verify']), s.generateKey(RS, true, ['sign', 'verify']), s.generateKey(RS, true, ['sign', 'verify'])]), pub = b(await s.exportKey('raw', a.publicKey)), SITE = 'https://site.test';
+    const kv = {}, DB = { get: async (k, t) => (k in kv ? (t ? JSON.parse(kv[k]) : kv[k]) : null), put: async (k, v) => { kv[k] = v; }, delete: async (k) => { delete kv[k]; } };
+    const env = { GOOGLE_ID: 'app', RZP_ID: 'rzp', RZP_SECRET: 's', PRO_SECRET: b(await s.exportKey('pkcs8', a.privateKey)), PLAN_1: 'plan_1', PLAN_6: 'plan_6', PLAN_12: 'plan_12', SITE, DB }, now = Date.parse('2026-12-22T12:00+05:30') / 1000, at = (d) => Date.parse(d + 'T06:00+05:30') / 1000;
+    const token = async (d, k = g) => { const m = b(JSON.stringify({ alg: 'RS256', kid: 'k1' })) + '.' + b(JSON.stringify({ aud: 'app', iss: 'https://accounts.google.com', exp: now + 3600, email: 'Me@x.in', email_verified: true, ...d })); return m + '.' + b(await s.sign(RS.name, k.privateKey, Buffer.from(m))); };
+    const jwk = { ...(await s.exportKey('jwk', g.publicKey)), kid: 'k1' }, subs = {}; let sent, n = 0; const real = globalThis.fetch;
+    globalThis.fetch = async (u, o) => {
+      if (/googleapis/.test(u)) return new Response(JSON.stringify({ keys: [jwk] })); sent = o.body && JSON.parse(o.body); const id = u.split('/')[5];
+      if (!id) { const x = { id: 'sub_ABCDEFGH' + ++n, status: 'created', created_at: now, ...sent }; subs[x.id] = x; return new Response(JSON.stringify(x)); }
+      if (/cancel$/.test(u)) subs[id].status = 'cancelled'; return new Response(JSON.stringify(subs[id] || {}), { status: subs[id] ? 200 : 400 });
+    };
     const ask = async (p, d, t = now, origin = SITE) => { const r = await W.handle(new Request('https://w.test' + p, { method: 'POST', headers: { origin }, body: JSON.stringify(d) }), env, t); return { code: r.status, ...(await r.json()) }; };
     try {
-      sub = { id: 'sub_ABCDEFGH12', plan_id: 'plan_1', status: 'created', created_at: now };
-      assert.equal((await ask('/start', { m: 1 }, now, 'https://evil.test')).code, 403); assert.equal((await ask('/start', { m: 2 })).code, 400);
-      assert.equal((await ask('/start', { m: 1, from: '2027-01-06' })).id, sub.id); assert.deepEqual([sent.plan_id, sent.start_at], ['plan_1', at('2027-01-06')]);
-      await ask('/start', { m: 1, from: '2026-12-22' }); assert.equal(sent.start_at, undefined); // no trial left: pay now
-      const id = sub.id; let r = await ask('/check', { id }); assert.deepEqual([r.on, r.key], [false, null]); // opened, never paid
-      sub = { ...sub, status: 'authenticated', start_at: at('2027-01-06') }; r = await ask('/check', { id }); assert.deepEqual([r.on, r.key], [true, null]); // the trial covers these days
-      sub = { ...sub, status: 'active', current_start: at('2027-01-06'), current_end: at('2027-02-06') }; r = await ask('/check', { id }, at('2027-01-10'));
+      for (const [d, k] of [[{ aud: 'other' }], [{ iss: 'https://evil.test' }], [{ exp: now - 1 }], [{ email_verified: false }], [{}, bad]]) assert.equal((await ask('/login', { token: await token(d, k) })).code, 401);
+      assert.equal((await ask('/login', { token: 'x' })).code, 401); assert.equal((await ask('/login', { token: await token({}) }, now, 'https://evil.test')).code, 403);
+      const me = await ask('/login', { token: await token({}) }), pass = me.pass; assert.deepEqual([me.email, me.trial, me.auto], ['me@x.in', '2026-12-22', null]);
+      assert.equal((await ask('/me', { pass: pass.slice(0, -4) + 'AAAA' })).code, 401); assert.equal((await ask('/me', {})).code, 401); assert.equal((await ask('/start', { pass, m: 2 })).code, 400);
+      const keptKv = kv['u:me@x.in']; delete kv['u:me@x.in']; assert.equal((await ask('/start', { pass, m: 1 })).code, 200); assert.equal((await ask('/me', { pass }, now + 700 + 0)).code, 200); kv['u:me@x.in'] = keptKv; // storage slow to show a new account
+      const id = (await ask('/start', { pass, m: 1, from: '2027-01-06' })).id; assert.deepEqual([sent.plan_id, sent.start_at, sent.notes.email], ['plan_1', at('2027-01-06'), 'me@x.in']);
+      assert.equal((await ask('/check', { pass, id })).auto.on, false); // opened, never paid
+      subs[id].status = 'authenticated'; let r = (await ask('/check', { pass, id })).auto; assert.deepEqual([r.on, r.key], [true, null]); // the trial covers these days
+      assert.equal((await ask('/start', { pass, m: 12 })).code, 409); // no second autopay
+      const other = (await ask('/login', { token: await token({ email: 'you@x.in' }) })).pass; for (const p of ['/check', '/cancel']) assert.equal((await ask(p, { pass: other, id })).code, 400); // not theirs
+      Object.assign(subs[id], { status: 'active', current_start: at('2027-01-06'), current_end: at('2027-02-06') }); r = (await ask('/me', { pass }, at('2027-01-10'))).auto;
       let k = await P.check(r.key, pub); assert.deepEqual([k.m, k.end], [1, '2027-02-09']); const one = k.id;
-      sub.current_end = at('2027-03-06'); k = await P.check((await ask('/check', { id }, at('2027-02-10'))).key, pub); assert.deepEqual([k.id, k.end], [one, '2027-03-09']); // renewed
-      r = await ask('/cancel', { id }, at('2027-02-10')); k = await P.check(r.key, pub); assert.deepEqual([r.on, r.status, k.end], [false, 'cancelled', '2027-03-06']); // keeps the paid days
-      assert.equal((await ask('/check', { id }, at('2027-03-07'))).key, null);
-      sub = { ...sub, plan_id: 'someone_else' }; assert.equal((await ask('/cancel', { id })).code, 400); assert.equal((await ask('/check', { id: '../payments' })).code, 400);
+      subs[id].current_end = at('2027-03-06'); k = await P.check((await ask('/me', { pass }, at('2027-02-10'))).auto.key, pub); assert.deepEqual([k.id, k.end], [one, '2027-03-09']); // renewed
+      env.BLOCKED = 'a@b.c, ME@x.in'; assert.equal((await ask('/me', { pass }, at('2027-02-10'))).auto.key, null); env.BLOCKED = '';
+      assert.equal((await ask('/forget', { pass }, at('2027-02-10'))).code, 409); // autopay still on
+      r = (await ask('/cancel', { pass, id }, at('2027-02-10'))).auto; k = await P.check(r.key, pub); assert.deepEqual([r.on, k.end], [false, '2027-03-06']); // keeps the paid days
+      assert.equal((await ask('/me', { pass }, at('2027-03-07'))).auto, null);
+      assert.equal((await ask('/forget', { pass }, at('2027-03-07'))).ok, true); assert.equal((await ask('/me', { pass }, at('2027-03-07'))).code, 401); assert(!JSON.stringify(kv).includes('me@x.in'));
+      assert.equal((await ask('/login', { token: await token({ exp: at('2027-03-08') }) }, at('2027-03-07'))).trial, '2026-12-22'); // no second trial
     } finally { globalThis.fetch = real; }
   },
 });

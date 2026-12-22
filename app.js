@@ -16,11 +16,11 @@ let S = { mine: [], opts: {}, log: [], place: 'amazon', on: true, last: { on: 'a
 try { S = { ...S, ...JSON.parse(localStorage.getItem('kc.v1') || '{}') }; S.mine = S.mine.filter(card); S.log = S.log.filter((e) => card(e.card)); S.recent = S.recent.filter(place); if (!place(S.place)) S.place = 'amazon'; if (!fits(place(S.place))) S.on = !S.on; } catch (e) {}
 function save() { try { localStorage.setItem('kc.v1', JSON.stringify(S)); return true; } catch (e) { return false; } }
 // ---- plan: trial, free or Pro (see pro.js) ----
-const P = KC_PRO; let mem = { trial: null, seen: '', keys: [], auto: null }, plan;
+const P = KC_PRO; let mem = { trial: null, seen: '', keys: [], auto: null, user: null }, plan;
 try { mem = { ...mem, ...JSON.parse(localStorage.getItem('kc.pro') || '{}') }; } catch (e) {}
 mem.keys = mem.keys.map((k) => P.read(k)).filter(Boolean);
 function keep() {
-  const t = today(); if (P.on && S.mine.length && !mem.trial) mem.trial = t; if (P.on && t > mem.seen) mem.seen = t;
+  const t = today(); if (P.once && !P.login && S.mine.length && !mem.trial) mem.trial = t; if (P.on && t > mem.seen) mem.seen = t;
   try { if (P.on) localStorage.setItem('kc.pro', JSON.stringify({ ...mem, keys: mem.keys.map((k) => k.key) })); } catch (e) {}
   plan = P.state(mem, t);
 }
@@ -350,7 +350,7 @@ function drawSaved() {
 const some = () => plan.pro || S.mine.length <= P.FREE ? '' : `<p class="note">Comparing ${P.FREE} of your ${S.mine.length} cards. <button class="link" data-plan>Compare all with Pro</button></p>`;
 function badge() {
   const b = $('.safe'); if (!P.on || !S.mine.length) { b.innerHTML = 'No card numbers.<br>No login.'; return; }
-  b.innerHTML = `<button class="badge" data-plan>${plan.kind === 'paid' ? 'Pro' : plan.kind === 'trial' ? `Pro trial<br><b>${plan.left} day${plan.left > 1 ? 's' : ''} left</b>` : 'Free plan<br><b>See Pro</b>'}</button>`;
+  b.innerHTML = `<button class="badge" data-plan>${plan.kind === 'paid' ? 'Pro' : plan.kind === 'trial' ? `Pro trial<br><b>${plan.left} day${plan.left > 1 ? 's' : ''} left</b>` : plan.fresh ? `Free plan<br><b>Try Pro free</b>` : 'Free plan<br><b>See Pro</b>'}</button>`;
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-plan]')) planSheet(); });
 let pickM = 12;
@@ -358,60 +358,93 @@ function planSheet(why) {
   const d = $('#plans'), t = plan;
   $$('dialog.pop[open]').forEach((x) => x !== d && x.close());
   d.innerHTML = `${top_('Plastic Money Edge Pro', 'plt')}
-    ${why ? `<p class="note">${why}</p>` : ''}<p style="margin-top:0">${t.kind === 'paid' ? `<b>You have Pro until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? '' : `Buying again adds time after that date.`}` : t.kind === 'trial' ? `<b>Your free trial runs until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? 'After that, autopay takes the first payment.' : 'Nothing is charged unless you choose a plan. If you buy now, your plan starts after the trial.'}` : '<b>Your free trial has ended.</b> Your cards and saved payments are all still here.'}</p>
-    ${mem.auto && mem.auto.on ? autoBox() : `<div class="tiers" role="radiogroup" aria-label="Choose a plan">${P.PLANS.map((p) => `<button role="radio" data-m1="${p.m}" aria-checked="${p.m === pickM}"><span><b>${p.name}</b>${p.m > 1 ? `<small>₹${P.monthly(p)} a month, save ₹${P.saving(p)}</small>` : '<small>Try it for a month</small>'}</span><strong>₹${p.price}</strong></button>`).join('')}</div>
-    <button class="btn full" id="buy"></button><p class="small mid" id="terms" style="padding:10px 0 0"></p>${P.SET.auto && P.once ? '<div class="mid" style="padding:0"><button class="link" id="once">Pay once instead, without autopay</button></div>' : ''}`}
+    ${why ? `<p class="note">${why}</p>` : ''}<p style="margin-top:0">${t.kind === 'paid' ? `<b>You have Pro until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? '' : `Buying again adds time after that date.`}` : t.kind === 'trial' ? `<b>Your free trial runs until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? 'After that, autopay takes the first payment.' : 'Nothing is charged unless you choose a plan. If you buy now, your plan starts after the trial.'}` : t.fresh ? `<b>Try Pro free for ${P.TRIAL} days.</b> Sign in to start. No payment details needed, and nothing is charged unless you choose a plan.` : '<b>Your free trial has ended.</b> Your cards and saved payments are all still here.'}</p>${P.login && !mem.user ? signBox() : ''}
+    ${P.login && !mem.user ? '' : mem.auto && mem.auto.on ? autoBox() : `<div class="tiers" role="radiogroup" aria-label="Choose a plan">${P.PLANS.map((p) => `<button role="radio" data-m1="${p.m}" aria-checked="${p.m === pickM}"><span><b>${p.name}</b>${p.m > 1 ? `<small>₹${P.monthly(p)} a month, save ₹${P.saving(p)}</small>` : '<small>Try it for a month</small>'}</span><strong>₹${p.price}</strong></button>`).join('')}</div>
+    <button class="btn full" id="buy"></button><p class="small mid" id="terms" style="padding:10px 0 0"></p>${P.login && P.once ? '<div class="mid" style="padding:0"><button class="link" id="once">Pay once instead, without autopay</button></div>' : ''}`}
     <ul class="why"><li>${icon('check')}Compare all your cards, not only ${P.FREE}</li><li>${icon('check')}Save payments and see rewards earned and missed</li><li>${icon('check')}Track each card’s monthly limit</li><li>${icon('check')}Find the next card worth getting</li></ul>
     <p class="small mute">Free forever: your best card at every shop, comparing ${P.FREE} cards.</p>
-    <div class="field" style="margin-top:18px"><label for="pk">Have a Pro key? Paste it here</label><input id="pk" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PME-…"></div><p class="warn" id="pe" role="alert" hidden></p><button class="btn alt full" id="pu">Turn on Pro</button>`;
-  const show = () => { const p = P.PLANS.find((x) => x.m === pickM); $$('[data-m1]', d).forEach((b) => b.setAttribute('aria-checked', +b.dataset.m1 === pickM)); if (!$('#buy')) return; const a = P.SET.auto; $('#buy').textContent = a ? `Start autopay, ₹${p.price} ${p.every}` : `Get ${p.name} for ₹${p.price}`; $('#terms').textContent = a ? `₹${p.price} ${t.kind === 'free' ? 'today' : `on ${day(t.next)}`}, then ₹${p.price} ${p.every} until you cancel. Cancel here at any time.` : 'One payment. It does not renew by itself.'; };
+    <div class="field" style="margin-top:18px"><label for="pk">Have a Pro key? Paste it here</label><input id="pk" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PME-…"></div><p class="warn" id="pe" role="alert" hidden></p><button class="btn alt full" id="pu">Turn on Pro</button>${mem.user ? `<p class="small mute" style="margin:20px 0 0">Signed in as <b>${esc(mem.user.email)}</b></p><button class="link small" id="so">Sign out</button> <button class="link small" id="fg" style="margin-left:18px">Delete my account</button>` : ''}<p class="small mute"><a href="terms.html">Terms</a>, <a href="refund.html">refunds</a>, <a href="privacy.html">privacy</a></p>`;
+  const show = () => { const p = P.PLANS.find((x) => x.m === pickM); $$('[data-m1]', d).forEach((b) => b.setAttribute('aria-checked', +b.dataset.m1 === pickM)); if (!$('#buy')) return; const a = P.login; $('#buy').textContent = a ? `Start autopay, ₹${p.price} ${p.every}` : `Get ${p.name} for ₹${p.price}`; $('#terms').textContent = a ? `₹${p.price} ${t.kind === 'free' ? 'today' : `on ${day(t.next)}`}, then ₹${p.price} ${p.every} until you cancel. Cancel here at any time.` : 'One payment. It does not renew by itself.'; };
   $$('[data-m1]', d).forEach((b) => b.onclick = () => { pickM = +b.dataset.m1; show(); });
   if ($('.tiers', d)) $('.tiers', d).onkeydown = (e) => { const s = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!s) return; e.preventDefault(); const l = P.PLANS, i = (l.findIndex((x) => x.m === pickM) + s + l.length) % l.length; pickM = l[i].m; show(); $(`[data-m1="${pickM}"]`, d).focus(); };
   const chosen = () => P.PLANS.find((x) => x.m === pickM);
-  if ($('#buy')) $('#buy').onclick = () => (P.SET.auto ? startAuto(chosen()) : paySheet(chosen()));
+  if ($('#buy')) $('#buy').onclick = () => (P.login ? startAuto(chosen()) : paySheet(chosen()));
   if ($('#once')) $('#once').onclick = () => paySheet(chosen());
   if ($('#stop')) $('#stop').onclick = stopAuto;
+  if ($('#gs')) signIn();
+  if ($('#so')) $('#so').onclick = () => { signedOut(); planSheet('You’re signed out. Your cards are still on this phone.'); };
+  if ($('#fg')) $('#fg').onclick = forget;
   $('#pu').onclick = () => useKey($('#pk').value);
   show(); if (d.open) d.scrollTop = 0; else sheet(d);
 }
-// ---- autopay (autopay/worker.js talks to Razorpay) ----
-const ask = async (what, body) => { const r = await fetch(P.SET.auto + what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw Object.assign(new Error(what), { status: r.status }); return r.json(); };
-const autoBox = () => { const a = mem.auto, p = P.PLANS.find((x) => x.m === a.m); return `<div class="note"><b>Autopay is on</b><br>₹${p.price} ${p.every}.${a.next ? ` Next payment: ${day(a.next)}.` : ''}<br><button class="btn alt" id="stop" style="margin-top:12px;background:var(--card)">Cancel autopay</button></div>`; };
-async function took(id, r) {
-  const next = r.next ? new Date(r.next * 1000 + 198e5).toISOString().slice(0, 10) : null;
-  mem.auto = { id, m: r.m, on: r.on, next, seen: today() };
-  const k = r.key && await P.check(r.key); if (k) mem.keys = [...mem.keys.filter((x) => x.id !== k.id), k]; // a renewal replaces the old key
-  keep();
+// ---- sign-in and autopay (autopay/worker.js talks to Google and Razorpay) ----
+const ask = async (what, body) => { const r = await fetch(P.SET.auto + what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: mem.user && mem.user.pass, ...body }) }); if (!r.ok) throw Object.assign(new Error(what), { status: r.status }); return r.json(); };
+const loaded = {}, script = (u) => loaded[u] || (loaded[u] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { delete loaded[u]; s.remove(); no(); }; document.head.append(s); }));
+// Google doesn't allow sign-in inside other apps' browsers, such as Instagram's
+const inside = /Instagram|FBAN|FBAV|; wv\)/.test(navigator.userAgent);
+const signBox = () => `<div class="note"><b>Sign in with your email</b><br>${inside ? 'Google sign-in doesn’t work inside this app. Open the menu at the top, choose “Open in Chrome” or “Open in browser”, and sign in there.' : '<div id="gs" style="min-height:44px;margin:12px 0 8px"></div><span class="small">We save only your email and plan. Your cards and payments stay on this phone.</span>'}</div>`;
+async function signIn() {
+  try {
+    await script('https://accounts.google.com/gsi/client'); const box = $('#gs'); if (!box) return; const G = window.google.accounts.id;
+    if (!signIn.ready) { G.initialize({ client_id: P.SET.google, callback: signedIn }); signIn.ready = true; }
+    G.renderButton(box, { theme: 'filled_blue', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(300, box.clientWidth) });
+  } catch (e) { if ($('#gs')) $('#gs').textContent = 'Couldn’t load the sign-in button. Check your internet and open this again.'; }
 }
-const script = (u) => new Promise((ok, no) => { if (window.Razorpay) return ok(); const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
+async function signedIn(g) {
+  toast('Signing you in…');
+  try {
+    const r = await ask('/login', { token: g.credential }); mem.user = { email: r.email, pass: r.pass }; mem.trial = r.trial; await took(r.auto);
+    draw(); planSheet(); toast(plan.kind === 'paid' ? 'Welcome back. Pro is on.' : plan.kind === 'trial' ? `Pro is on. ${plan.left} day${plan.left > 1 ? 's' : ''} left in your trial.` : 'You’re signed in.');
+  } catch (e) { toast('Couldn’t sign you in. Please try again.'); }
+}
+function signedOut() { if (mem.auto && mem.auto.kid) mem.keys = mem.keys.filter((k) => k.id !== mem.auto.kid); mem.user = mem.auto = mem.trial = null; try { window.google.accounts.id.disableAutoSelect(); } catch (e) {} keep(); draw(); }
+async function forget() {
+  const b = $('#fg'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; return; }
+  try { await ask('/forget'); signedOut(); planSheet('Your account is deleted. Your cards are still on this phone.'); }
+  catch (e) { toast(e.status === 409 ? 'Cancel autopay first, then delete your account.' : 'Couldn’t delete it. Try again later.'); }
+}
+const autoBox = () => { const a = mem.auto, p = P.PLANS.find((x) => x.m === a.m); return `<div class="note"><b>Autopay is on</b><br>₹${p.price} ${p.every}.${a.next ? ` Next payment: ${day(a.next)}.` : ''}<br><button class="btn alt" id="stop" style="margin-top:12px;background:var(--card)">Cancel autopay</button></div>`; };
+// What the helper says replaces what we had, so a renewal, refund or block shows here too
+async function took(r) {
+  const old = mem.auto && mem.auto.kid, k = r && r.key && await P.check(r.key);
+  mem.keys = mem.keys.filter((x) => x.id !== old && (!k || x.id !== k.id)); if (k) mem.keys.push(k);
+  mem.auto = r && (r.on || k) ? { id: r.id, m: r.m, on: r.on, next: r.next ? new Date(r.next * 1000 + 198e5).toISOString().slice(0, 10) : null, kid: k ? k.id : null } : null;
+  mem.asked = today(); keep();
+}
 async function startAuto(p) {
-  const b = $('#buy'), was = b.textContent, reset = () => { b.disabled = false; b.textContent = was; }; b.disabled = true; b.textContent = 'Opening payment…';
+  const b = $('#buy'), was = b.textContent; b.disabled = true; b.textContent = 'Opening payment…';
   try {
     const [r] = await Promise.all([ask('/start', { m: p.m, from: plan.next }), script('https://checkout.razorpay.com/v1/checkout.js')]);
+    mem.asked = ''; keep(); // ask again next time, in case this page closes before the answer
     closeAll(); // Razorpay's window can't sit above a sheet
-    new window.Razorpay({ key: r.key_id, subscription_id: r.id, name: 'Plastic Money Edge', description: `Pro, ₹${p.price} ${p.every}`, theme: { color: '#6a35e8' }, handler: () => finish(r.id, p), modal: { ondismiss: () => { planSheet('Autopay wasn’t started. If your UPI app shows it as approved, wait a minute and open the app again.'); } } }).open();
-    mem.auto = { id: r.id, m: p.m, on: false, next: null, seen: '' }; keep(); // so an approval still counts if this page closes
-  } catch (e) { reset(); toast('Couldn’t open the payment. Check your internet and try again.'); }
+    new window.Razorpay({ key: r.key_id, subscription_id: r.id, name: 'Plastic Money Edge', description: `Pro, ₹${p.price} ${p.every}`, prefill: { email: mem.user.email }, theme: { color: '#6a35e8' }, handler: () => finish(r.id), modal: { ondismiss: () => { planSheet('Autopay wasn’t started. If your UPI app shows it as approved, wait a minute and open the app again.'); } } }).open();
+  } catch (e) {
+    b.disabled = false; b.textContent = was;
+    if (e && e.status === 401) { signedOut(); return planSheet('Please sign in again.'); }
+    if (e && e.status === 409) { mem.asked = ''; await renew(); return planSheet('Autopay is already on for this email.'); }
+    toast('Couldn’t open the payment. Check your internet and try again.');
+  }
 }
-async function finish(id, p) {
+async function finish(id) {
   toast('Checking your payment…');
   for (const wait of [0, 2000, 4000, 8000]) {
     await new Promise((ok) => setTimeout(ok, wait));
-    try { const r = await ask('/check', { id }); if (r.on) { await took(id, r); draw(); toast(r.key ? 'Pro is on. Autopay is set.' : `Autopay is set. First payment: ${day(mem.auto.next)}.`); return; } } catch (e) {}
+    try { const r = (await ask('/check', { id })).auto; if (r.on) { await took(r); draw(); toast(r.key ? 'Pro is on. Autopay is set.' : `Autopay is set. First payment: ${day(mem.auto.next)}.`); return; } } catch (e) {}
   }
   planSheet('Your payment is taking longer than usual. Open the app again in a few minutes and Pro will turn on by itself.');
 }
 async function stopAuto() {
   const b = $('#stop'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to cancel autopay'; return; }
   b.disabled = true; b.textContent = 'Cancelling…';
-  try { await took(mem.auto.id, await ask('/cancel', { id: mem.auto.id })); mem.auto = null; keep(); draw(); planSheet(`Autopay is cancelled. No more payments will be taken.${plan.kind === 'paid' ? ' You keep Pro for the days you paid for.' : ''}`); }
+  try { await took((await ask('/cancel', { id: mem.auto.id })).auto); draw(); planSheet(`Autopay is cancelled. No more payments will be taken.${plan.kind === 'paid' ? ' You keep Pro for the days you paid for.' : ''}`); }
   catch (e) { b.disabled = false; b.dataset.sure = ''; b.textContent = 'Cancel autopay'; toast('Couldn’t cancel. Try again, or cancel it in your UPI app.'); }
 }
-// Once a day, ask whether the autopay is still paid. Without internet, the last key keeps working until it ends.
+// Once a day, ask what this person has. Without internet, the last answer keeps working until its end date.
 async function renew() {
-  const a = mem.auto; if (!P.SET.auto || !a || a.seen === today()) return;
-  try { const r = await ask('/check', { id: a.id }), had = plan.kind; if (r.status === 'created') return; await took(a.id, r); if (!r.on) { mem.auto = null; keep(); } if (!$('dialog.pop[open]')) { if (plan.kind !== had) draw(); else badge(); } }
-  catch (e) { if (e.status === 400) { mem.auto = null; keep(); } }
+  if (!P.login || !mem.user || mem.asked === today()) return;
+  const had = plan.kind;
+  try { const r = await ask('/me'); mem.trial = r.trial; await took(r.auto); } catch (e) { if (e.status !== 401) return; signedOut(); }
+  if (!$('dialog.pop[open]')) { if (plan.kind !== had) draw(); else badge(); }
 }
 function paySheet(p) {
   const d = $('#plans'), G = P.SET, link = G.links[p.m];
