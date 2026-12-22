@@ -37,16 +37,21 @@ nav button{flex:1;background:none;border:0;padding:8px 2px 9px;min-height:66px;f
 nav button span{width:58px;height:33px;border-radius:17px;display:grid;place-items:center}nav button img{width:27px;height:27px;opacity:.75}nav button[aria-current]{color:var(--deep)}nav button[aria-current] span{background:var(--soft)}nav button[aria-current] img{opacity:1;width:30px;height:30px}
 
 /* a card */
-.face{position:relative;aspect-ratio:1.586;border-radius:14px;container-type:inline-size;color:#fff;background:linear-gradient(125deg,var(--a) 15%,var(--b));overflow:hidden;box-shadow:0 12px 20px -12px #0009;text-align:left}
-.face::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0009,#0004 60%,#0001)}
-.face .pt{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.1;opacity:.24}.pt .f,.pt .d{stroke:none}
-.face .sh{position:absolute;inset:0;background:linear-gradient(112deg,#0000 40%,#ffffff2b 41%,#ffffff0a 63%,#0000 64%),radial-gradient(110% 80% at 100% 0,#ffffff36,#0000 60%)}
-.face::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff2b,inset 0 1.5px 0 #ffffff59}
-.face small,.face b{position:absolute;left:8%;right:8%}
-.face small{top:9%;right:22%;font-size:max(12px,5.6cqw);line-height:1.15;font-weight:600}
+.face{position:relative;aspect-ratio:1.586;border-radius:14px;container-type:inline-size;color:#fff;background:radial-gradient(70% 90% at 88% 18%,color-mix(in srgb,var(--b) 70%,#fff),#0000 70%),linear-gradient(135deg,color-mix(in srgb,var(--a) 82%,#000) 10%,var(--a) 42%,var(--b) 115%);overflow:hidden;box-shadow:0 12px 20px -12px #0009;text-align:left}
+.face .pt{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.1;opacity:.2}.pt .f,.pt .d{stroke:none}
+.face .obj{position:absolute;width:43%;right:1%;top:7%;rotate:8deg;filter:drop-shadow(0 6px 7px #0000006b)}
+.face::before{content:"";position:absolute;inset:0;background:linear-gradient(20deg,#000b,#0005 38%,#0000 62%);z-index:1}
+.face .sh{position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,#0000 30%,#ffffff30 38%,#ffffff0d 50%,#0000 51%)}
+.face::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff30,inset 0 1.5px 0 #ffffff80,inset 0 -2px 0 #0000004d}
+.face.metal{background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,#0000 1px 3px),radial-gradient(80% 90% at 85% 10%,color-mix(in srgb,var(--b) 62%,#d9c9a0),#0000 72%),linear-gradient(135deg,color-mix(in srgb,var(--a) 45%,#0a0a0d),color-mix(in srgb,var(--a) 70%,#17171c) 50%,color-mix(in srgb,var(--b) 45%,#15151a))}
+.metal .pt{stroke:#f0d493;opacity:.42}.metal .pt .f,.metal .pt .d{fill:#f0d49326}.face.metal b,.face.metal small{color:#ffeec4}.metal::after{box-shadow:inset 0 0 0 1.5px #e8c97e8c,inset 0 2px 0 #fff3cf99}
+.face small,.face b{position:absolute;left:8%;right:8%;z-index:2;text-shadow:0 1px 3px #0009}
+.face small{top:9%;right:auto;white-space:nowrap;font-size:max(12px,5.6cqw);line-height:1.15;font-weight:600}
 .face b{bottom:9%;font-size:max(15px,8.8cqw);line-height:1.02;font-weight:800}
-.face .chip{position:absolute;left:8%;top:32%;width:14%}.face .tap{position:absolute;right:7%;top:9%;width:10%;opacity:.9}
-.face.mini{width:54px;flex:none;border-radius:7px;box-shadow:none}.face.mini .pt{stroke-width:3}
+.face .chip{position:absolute;left:8%;top:35%;width:15%;z-index:2}.face .tap{position:absolute;left:25%;top:36.500%;width:9%;opacity:.9;z-index:2}
+/* standing up, for the deck */
+.stand .face{aspect-ratio:.64;border-radius:18px;background-size:auto}.stand .face .obj{width:86%;right:-6%;top:29%}.stand .face small{top:6%;font-size:max(13px,8cqw)}.stand .face .chip{top:18%;width:23%}.stand .face .tap{left:36%;top:18.800%;width:14%}.stand .face b{bottom:6%;font-size:max(19px,14cqw)}
+.face.mini{width:54px;flex:none;border-radius:7px;box-shadow:none}.face.mini .pt{stroke-width:3}.face.mini .obj{width:60%;right:4%;top:6%;filter:none}
 
 /* the smiley and the best card */
 .stage{position:relative;height:282px;border-radius:28px;overflow:hidden;background:radial-gradient(70% 80% at 62% 40%,#b48bff,#0000),linear-gradient(155deg,var(--hide1),var(--hide2));isolation:isolate}
@@ -128,8 +133,8 @@ dialog.side{margin:0;position:sticky;top:14px;display:block;max-height:calc(100d
 /* the rolling deck */
 #app{overflow-x:clip}
 .wal{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 40px;align-items:center;margin-top:6px}
-.deck{position:relative;width:min(74%,320px);aspect-ratio:1.586;margin:26px auto 44px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:16px}.deck:active{cursor:grabbing}
-.deck .face{position:absolute;inset:0;transform-origin:50% 115%;transition:transform var(--ms,.44s) cubic-bezier(.3,1.25,.5,1),opacity .2s;box-shadow:0 14px 22px -12px #000000a6}
+.deck{position:relative;width:min(46%,184px);aspect-ratio:.64;margin:20px auto 40px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:16px}.deck:active{cursor:grabbing}
+.deck .face{position:absolute;inset:0;transform-origin:50% 108%;transition:transform var(--ms,.44s) cubic-bezier(.3,1.25,.5,1),opacity .2s;box-shadow:0 14px 22px -12px #000000a6}
 .deck.fresh .face:not([aria-hidden=true]){animation:drop .6s cubic-bezier(.2,1.3,.4,1)}@keyframes drop{from{transform:translateY(-130%) rotate(-14deg)}}
 .turn{display:grid;grid-template-columns:48px 1fr 48px;gap:10px;align-items:center;text-align:center}.turn button{border:0;background:var(--soft);color:var(--deep);width:48px;height:48px;border-radius:50%;display:grid;place-items:center}.turn .ic{stroke-width:2.6}
 .turn b{display:block;font-size:21px;line-height:1.15}.turn span{font-size:15px;color:var(--mute)}

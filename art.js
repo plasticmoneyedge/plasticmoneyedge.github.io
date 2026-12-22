@@ -53,19 +53,26 @@
     R(10, (i) => `<path d="M${318 - i * 2} ${-6 + i * 4}C${236 - i * 15} ${30 + i * 5} ${300 - i * 20} ${122 + i * 4} ${168 - i * 12} 208"/>`),
   ];
   const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${PAT.map((p, i) => `<symbol id="pt${i}" viewBox="0 0 320 202" preserveAspectRatio="xMidYMid slice">${p}</symbol>`).join('')}
-    <symbol id="chip" viewBox="0 0 44 34"><rect width="44" height="34" rx="6" fill="#e6c477"/><path d="M0 12h13M0 22h13M31 12h13M31 22h13M13 0v34M31 0v34M13 17h18" stroke="#8c6a24" stroke-width="1.3" fill="none"/></symbol>
+    <symbol id="chip" viewBox="0 0 44 34"><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".45" stop-color="#d9ae52"/><stop offset=".6" stop-color="#f7dc92"/><stop offset="1" stop-color="#b98a35"/></linearGradient><rect x=".5" y=".5" width="43" height="33" rx="7" fill="url(#cg)" stroke="#7d5c1c"/><path d="M0 11.500h12q3 0 3 3v5q0 3-3 3H0M44 11.500H32q-3 0-3 3v5q0 3 3 3h12M15 0v8q0 3.500 3 3.500h8q3 0 3-3.500V0M15 34v-8q0-3.500 3-3.500h8q3 0 3 3.500v8" stroke="#80601f" stroke-width="1.200" fill="none"/></symbol>
     <symbol id="tap" viewBox="0 0 24 24"><path d="M5 8.500a7 7 0 0 1 0 7M9 6a11 11 0 0 1 0 12M13 3.500a15 15 0 0 1 0 17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol></svg>`;
   const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const pattern = (id) => hash(id) % PAT.length;
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const inr = (n) => { n = Math.abs(n) < 0.005 ? 0 : n; return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: n > 0 && n < 10 && n % 1 ? 2 : 0 }); };
+  // What each card shows, by what it is best known for. Our own drawings, not the banks' artwork
+  const THEME = [[/swiggy/, 'noodles'], [/eazydiner/, 'plate'], [/amazon/, 'box'], [/flipkart|superelite/, 'bags'], [/tataneu/, 'gift'], [/airtel/, 'signal'], [/irctc/, 'bullet'],
+    [/bpcl|hpcl|indianoil|jiobp|idfc-power/, 'pump'], [/indigo|krisflyer|kotak-air|adani/, 'takeoff'], [/atlas|horizon|miles|travel|mmt|scapia/, 'globe'], [/apollo/, 'pill'], [/pulse/, 'muscle'], [/sbi-titan/, 'watch'],
+    [/shoppersstop|landmark/, 'handbag'], [/reliance|shoprite/, 'cart'], [/samsung/, 'phone'], [/phonepe|paytm|supermoney|upi|cred|811|edgeplus|fibe/, 'recharge'], [/csk|league/, 'ball'], [/myzone|treats/, 'popcorn'],
+    [/simplyclick/, 'laptop'], [/simplysave/, 'basket'], [/cashback|axis-ace|millennia|moneyback|live|idfc-hello/, 'coin']];
+  const METAL = /infinia|diners|regalia|emeralde|sapphiro|rubyx|times-black|magnus|select|privilege|solitaire|royale|zen$|pinnacle|legend|prime$|elite|black|wealth|zenith|vetta|premier|eterna|icon|nova|purple/;
+  const look = (c) => ({ show: c.own ? 'purse' : (THEME.find(([r]) => r.test(c.id)) || [])[1], metal: METAL.test(c.id) });
   const bg = (c) => `--a:${c.col[0]};--b:${c.col[1]}`;
-  const face = (c, mini, cls = '', style = '') => `<div class="face${mini ? ' mini' : ''} ${cls}" style="${bg(c)};${style}" ${mini ? 'aria-hidden="true"' : ''}><svg class="pt"><use href="#pt${pattern(c.id)}"/></svg><i class="sh"></i>${mini ? '' : `<small>${esc(c.bank)}</small><b>${esc(c.name)}</b><svg class="chip" viewBox="0 0 44 34" aria-hidden="true"><use href="#chip"/></svg><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><use href="#tap"/></svg>`}</div>`;
+  const face = (c, mini, cls = '', style = '') => { const l = look(c); return `<div class="face${mini ? ' mini' : ''}${l.metal ? ' metal' : ''} ${cls}" style="${bg(c)};${style}" ${mini ? 'aria-hidden="true"' : ''}><svg class="pt"><use href="#pt${pattern(c.id)}"/></svg>${l.show ? pic(l.show, 'obj') : ''}<i class="sh"></i>${mini ? '' : `<small>${esc(c.bank)}</small><b>${esc(c.name)}</b><svg class="chip" viewBox="0 0 44 34" aria-hidden="true"><use href="#chip"/></svg><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><use href="#tap"/></svg>`}</div>`; };
   // The smiley behind the best card. Its mood follows the reward: hi, happy, love, sly, sad, shock.
   const buddy = (mood, c = '') => pic('mood_' + mood, 'who ' + c);
   const stage = (mood, say, c, cls = '', bits = ['coin', 'sparkles', 'coin']) => `<div class="stage ${cls}">${bits.map((b, i) => pic(b, 'bit b' + i)).join('')}${buddy(mood)}${c ? face(c, 0, 'up') : ''}<div class="say">${say}</div></div>`;
 
-  const api = { esc, inr, bg, face, buddy, stage, TILE, KIND, tile, shows, pic, FILES, icon, SEC, CATPIC, DEFS, pattern };
+  const api = { THEME, esc, inr, bg, face, buddy, stage, TILE, KIND, tile, shows, pic, FILES, icon, SEC, CATPIC, DEFS, pattern };
   if (typeof module !== 'undefined') module.exports = api; else root.KC_ART = api;
 })(this);
