@@ -216,6 +216,7 @@ function result() {
       ${diff >= 1 ? `<div class="more">${inr(diff)} more than your next best card</div>` : next ? '<div class="more">Same as your next best card</div>' : ''}</div>
     <ul class="why">${why.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul>
     <button class="btn full" data-log="${c.id}" style="margin-top:18px">I paid with this card</button>
+    <p class="small mute" style="margin:14px 0 0">An estimate. The final reward depends on the shop’s merchant code (MCC) and your bank. <a href="disclaimer.html">Disclaimer</a></p>
     ${c.seen === 'search' ? `<div class="warn">We couldn’t open ${esc(c.bank)}’s page ourselves to check this rate. <a href="${c.url}" target="_blank" rel="noopener">See it on the bank’s site</a>.</div>` : ''}
     ${rest.length ? list(rest, p, 'Your other cards', w.value) : '<p class="mute" style="margin-top:16px">Add another card to compare. <button class="link" data-add>Add cards</button></p>'}`;
   // The card only pops up when the answer changes, not on every key press
@@ -324,7 +325,7 @@ function planned(v = S.plan) {
   box.innerHTML = `<div class="sum"><b>${inr(now.rewards)}</b>a year from the cards you have${now.fees ? `, before ${inr(now.fees)} in fees` : ''}, if you always use the best one</div>
     <h3>Add one of these</h3>${up.length ? `<ul class="rows">${up.map(({ c, d }) => `<li><button class="tapme" data-c="${c.id}">${face(c, 1)}<div class="g"><b>${esc(full(c))}</b><span>${feeText(c)}${/guess/.test(c.pvNote || '') ? '. Point value is our guess' : c.seen === 'search' ? '. Check its rates on the bank’s site' : ''}</span></div><div class="v gain">+${inr(d)}<br><span class="small mute" style="font-weight:400">a year</span></div></button></li>`).join('')}</ul>` : '<p>No card in our list would add ₹100 or more a year. Your cards already cover this spending well.</p>'}
     ${pay.length ? `<h3>Is your yearly fee worth it?</h3><ul class="rows">${pay.map(({ c, d }) => `<li>${face(c, 1)}<div class="g"><b>${esc(full(c))}</b><span>${d >= 0 ? 'Earns more than its fee' : 'Costs more than it adds'}</span></div><div class="v ${d >= 0 ? 'gain' : 'loss'}">${d >= 0 ? '+' : '−'}${inr(Math.abs(d))}</div></li>`).join('')}</ul>` : ''}
-    <p class="small mute" style="margin-top:14px">Counts rewards and yearly fees only, not joining gifts, lounge visits or spend bonuses. ${others.length - sure.length} cards are left out because we couldn’t confirm their fee. Banks decide who gets a card. No bank pays us to be on this list.</p>`;
+    <p class="small mute" style="margin-top:14px">Counts rewards and yearly fees only, not joining gifts, lounge visits or spend bonuses. ${others.length - sure.length} cards are left out because we couldn’t confirm their fee. Banks decide who gets a card. No bank pays us to be on this list. This is not a recommendation to apply for or close a card. <a href="disclaimer.html">Disclaimer</a></p>`;
   $$('[data-c]', box).forEach((b) => b.onclick = () => cardSheet(b.dataset.c));
 }
 

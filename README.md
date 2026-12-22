@@ -15,7 +15,7 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html`, or serve the f
 | `pro.js` | Plans, the 15-day trial and Pro keys. Your UPI ID or payment links go in `SET` at the top. |
 | `OWNER-GUIDE.md` | For the owner: changing rates and prices, refunds, and helping buyers. |
 | `autopay/` | Email sign-in with Google and autopay through Razorpay: a small Cloudflare Worker, with set-up steps in its README. |
-| `terms.html`, `refund.html`, `privacy.html`, `contact.html`, `legal.js` | Policy pages. The owner's details come from `owner` in `pro.js`. |
+| `disclaimer.html`, `terms.html`, `refund.html`, `privacy.html`, `contact.html`, `legal.js` | Policy pages. The owner's details come from `owner` in `pro.js`. |
 | `keys.html` | For the owner: makes a Pro key after someone pays. Needs the secret key, which is never saved in this folder. |
 | `tools.js` | The three calculators (minimum due, no-cost EMI, yearly fee). |
 | `art.js` | Tile colours, which picture each shop shows, card patterns and icons. No bank, network or shop logos. |
