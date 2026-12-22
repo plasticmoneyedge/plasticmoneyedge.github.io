@@ -29,7 +29,8 @@ label{font-weight:600}.field{margin-bottom:18px}.field label{display:block;margi
 .check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--deep);flex:none}
 .warn{background:#fff0c9;color:#493300;border-radius:12px;padding:10px 13px;font-size:15px;margin:12px 0 0}.warn a{color:inherit}
 input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.find{position:relative}.find .ic{position:absolute;left:15px;top:15px;color:var(--mute);pointer-events:none}.find input{padding-left:46px}
+.find{position:relative}.find .ic{position:absolute;left:15px;top:15px;color:var(--mute);pointer-events:none}.find input{padding-left:46px}.hero[hidden],#mine[hidden]{display:none}#seek{margin-top:16px}
+.seek{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 15px;border:2px solid var(--line);border-radius:14px;background:none;color:var(--mute);font:inherit;text-align:left;cursor:pointer}
 
 nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav div{display:flex;max-width:560px;margin:0 auto;padding:0 6px}

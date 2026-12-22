@@ -90,9 +90,8 @@ function draw() {
 // ---- choose cards ----
 function drawPick() {
   const first = view === 'start', demo = ['sbi-cashback', 'hdfc-millennia', 'axis-ace'].map((id) => CARDS.find((c) => c.id === id)), ex = KC.rank(demo, at('zepto', true), 1200, {})[0];
-  app.innerHTML = `${first ? `<section class="hero"><div><h1>Which card should you pay with?</h1><p class="lead">Tell us which credit cards you have. Pick a shop, and see the one that gives the most back.</p><button class="btn" id="jump">Pick my cards</button></div>
+  app.innerHTML = `<div class="field find" id="seek"><label for="q">Search your card</label><div class="find">${icon('find')}<input id="q" type="search" placeholder="Doctor, Ashva, Kiwi, Adani…" value="${esc(query)}" autocomplete="off" enterkeyhint="search"></div></div>${first ? `<section class="hero"><div><h1>Which card should you pay with?</h1><p class="lead">Tell us which credit cards you have. Pick a shop, and see the one that gives the most back.</p><button class="btn" id="jump">Pick my cards</button></div>
       <figure>${stage('love', `${inr(ex.value)} back!`, ex.card, 'tall')}<figcaption>Example: ₹1,200 at Zepto, best of three cards</figcaption></figure></section><h2 id="mine">Which cards do you have?</h2>` : `<h2>Add or change cards</h2><p class="mute">Tap every card you have, then save.</p>`}
-    <div class="field find"><label for="q">Find your card</label><div class="find">${icon('find')}<input id="q" type="search" placeholder="Millennia, Flipkart, Kotak…" value="${esc(query)}" autocomplete="off"></div></div>
     <div class="strip" id="banks" role="group" aria-label="Show one bank"></div><div id="grid"></div><div class="dock"><button class="btn full" id="done"></button></div>`;
   if (first) $('#jump').onclick = () => $('#mine').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
   $('#q').oninput = (e) => { query = e.target.value; bank = ''; grid(); };
@@ -102,7 +101,8 @@ function drawPick() {
   grid();
 }
 function grid() {
-  const q = query.trim().toLowerCase(), list = all().filter((c) => (!bank || c.bank === bank) && q.split(/\s+/).every((w) => full(c).toLowerCase().includes(w))), banks = [...new Set(list.map((c) => c.bank))];
+  const q = query.trim(), list = KC.find(all(), q).filter((c) => !bank || c.bank === bank), banks = [...new Set(list.map((c) => c.bank))];
+  if ($('.hero')) $('.hero').hidden = $('#mine').hidden = !!q; // matches show right under the search box
   $$('#banks button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.b === bank));
   $('#grid').innerHTML = (banks.map((b) => `<h3>${esc(b)}</h3><div class="pick">${list.filter((c) => c.bank === b).map((c) => `<button data-c="${c.id}" aria-pressed="${draft.has(c.id)}" aria-label="${esc(full(c))}">${face(c)}<span class="tick">${icon('check')}</span></button>`).join('')}</div>`).join('') || '<p>We don’t have that card yet. Add it yourself below.</p>')
     + `<div class="box" style="margin-top:28px"><b>Can’t find your card?</b><p class="mute small" style="margin:2px 0 12px">Add any card yourself. You only need its name and how much it gives back.</p><button class="btn alt" id="own">Add another card</button></div>`;
@@ -264,7 +264,7 @@ function drawCards() {
   const cs = S.mine.map(card), best = [['Amazon', 'amazon'], ['Flipkart', 'flipkart'], ['Myntra', 'myntra'], ['Blinkit', 'blinkit'], ['Zepto', 'zepto'], ['Swiggy', 'swiggy'], ['Zomato', 'zomato'], ['Any other website', 'online'], ['Supermarket', 'supermarket'], ['Restaurant', 'restaurant'], ['Any other shop', 'shop'], ['IndianOil pump', 'iocl'], ['Bills', 'bill'], ['Flights', 'airline']];
   const m = today().slice(0, 7), got = S.log.filter((e) => e.date.startsWith(m)).reduce((s, e) => s + e.value, 0), nof = cs.filter((c) => !c.own && c.fee == null).length;
   const stats = `<div class="stats"><div><b>${cs.length}</b>card${cs.length > 1 ? 's' : ''}</div><div><b>${inr(cs.reduce((s, c) => s + (c.fee || 0), 0))}</b>fees a year, before GST${nof ? `. ${nof} not confirmed` : ''}</div><div><b>${inr(got)}</b>earned this month</div></div>`;
-  app.innerHTML = `<h2>Your wallet</h2>${some()}${cs.length > 1 ? '' : stats}
+  app.innerHTML = `<button class="seek" id="seek">${icon('find')}Search a card to add</button><h2>Your wallet</h2>${some()}${cs.length > 1 ? '' : stats}
     ${cs.length > 1 ? `<div class="wal"><div><div id="deck" tabindex="0" role="group" aria-label="Your cards. Swipe or use the arrow keys"></div>
       <div class="turn"><button id="prev" aria-label="Card before">${icon('left')}</button><div id="now" aria-live="polite"></div><button id="next" aria-label="Next card">${icon('right')}</button></div><div class="wins" id="wins"></div></div>
       <div><h3 style="margin-top:4px">Tap a shop. The best card rolls up.</h3><div class="sl" id="rollto">${ROLL.map((id) => `<button class="sign" data-r="${id}"><i style="--t:${tile(place(id))}">${pic(shows(place(id)))}</i><b>${esc(place(id).name)}</b></button>`).join('')}</div>
@@ -272,7 +272,7 @@ function drawCards() {
     <div class="mine" ${cs.length > 1 && !seeAll ? 'hidden' : ''} ${cs.length > 1 ? 'style="margin-top:22px"' : ''}>${cs.map((c) => `<button data-c="${c.id}" aria-label="${esc(full(c))}, rates and settings">${face(c)}<span>${feeText(c)}</span></button>`).join('')}<div><button class="new" id="add">${icon('plus')}Add or change</button></div></div>
     <h2 style="margin-top:40px">Which card for what</h2><p class="mute">Best of your cards on a ₹1,000 payment today.</p>
     <div class="two">${[best.slice(0, 7), best.slice(7)].map((b) => `<ul class="rows">${b.map(([n, id]) => { const r = ranked(at(id), 1000)[0]; return `<li>${r.value ? face(r.card, 1) : '<div style="width:54px"></div>'}<div class="g"><b>${n}</b><span>${r.value ? esc(full(r.card)) : 'None of your cards earns here'}</span></div><div class="v">${r.value ? short(r.value / 10) : ''}</div></li>`; }).join('')}</ul>`).join('')}</div>`;
-  $('#add').onclick = openAdd;
+  $('#add').onclick = openAdd; $('#seek').onclick = () => { query = bank = ''; openAdd(); $('#q').focus(); };
   if (cs.length > 1) deckUp(cs);
   $$('.mine [data-c]').forEach((b) => b.onclick = () => cardSheet(b.dataset.c));
 }
@@ -519,5 +519,12 @@ if (P.on && mem.keys.length) Promise.all(mem.keys.map((k) => P.check(k.key))).th
 
 $$('nav button').forEach((b) => b.onclick = () => { sec = ''; go(b.dataset.go); });
 $('#home').onclick = () => go(S.mine.length ? 'pay' : 'start');
+// The website's search opens the app with ?q=words or ?add=card
+const from = new URLSearchParams(location.search), want = card(from.get('add')), words = (from.get('q') || '').slice(0, 60);
+if (want || words || from.get('own')) {
+  draft = new Set(want ? [...S.mine, want.id] : S.mine); query = want ? full(want) : words; if (S.mine.length) view = 'add';
+  try { history.replaceState('', '', location.pathname); } catch (e) {}
+  if (from.get('own')) { form = { name: '', bank: '', online: '', shop: '', cap: '', bills: false, extra: [], from: view }; view = 'own'; }
+}
 push({ v: view }, true); draw(); renew();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

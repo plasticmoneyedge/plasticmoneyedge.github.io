@@ -104,6 +104,27 @@
     };
   }
 
-  const api = { earn, rank, own, year };
+  // Card search. Forgives small spelling mistakes ("ashwa"), spaces and words like "card" or "credit"
+  const plain = (s) => String(s).toLowerCase().replace(/[’'`]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
+  const near = (x, y) => { // same word with one letter wrong, missing or extra. Double letters don’t matter
+    const a = x.replace(/(.)\1+/g, '$1'), b = y.replace(/(.)\1+/g, '$1');
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, off = 0;
+    while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; } else { if (off++) return false; const d = a.length - b.length; if (d >= 0) i++; if (d <= 0) j++; } }
+    return off + (a.length - i) + (b.length - j) <= 1;
+  };
+  // Other names people type
+  const ALSO = { 'sbi-doctors': 'medical', 'sbi-doctors-ima': 'medical', 'hdfc-diners-black': 'dcb', 'icici-emeralde-private': 'epm metal', 'csb-edgeplus': 'upi', 'pnb-kiwi': 'upi', 'yes-kiwi': 'upi', 'axis-gpay-flex': 'gpay', 'sbi-kvb-platinum': 'kvb', 'sbi-kvb-signature': 'kvb', 'amex-platinum': 'charge' };
+  const ALSOBANK = { PNB: 'punjab national', 'American Express': 'amex', 'Standard Chartered': 'sc scb', BOBCARD: 'bank of baroda', 'IDFC FIRST Bank': 'idfc' };
+  function find(cards, text) {
+    const words = plain(text).split(' ').filter((w) => w && !/^(credit|cards?|bank|the|my)$/.test(w));
+    if (!words.length) return cards;
+    const list = cards.map((c) => { const t = plain([c.bank, c.name, ALSOBANK[c.bank] || '', ALSO[c.id] || ''].join(' ')); return { c, tight: t.replace(/ /g, ''), parts: t.split(' ') }; });
+    const hit = list.filter((x) => words.every((w) => x.tight.includes(w)) || x.tight.includes(words.join('')));
+    if (hit.length) return hit.map((x) => x.c);
+    return list.filter((x) => words.every((w) => x.tight.includes(w) || (w.length > 3 && x.parts.some((p) => near(w, p) || near(w, p.slice(0, w.length)))))).map((x) => x.c);
+  }
+
+  const api = { earn, rank, own, year, find };
   if (typeof module !== 'undefined') module.exports = api; else root.KC = api;
 })(this);

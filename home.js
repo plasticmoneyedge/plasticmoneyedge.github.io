@@ -11,6 +11,14 @@ let saved = {}; try { saved = JSON.parse(localStorage.getItem('kc.v1') || '{}') 
 const old = (Array.isArray(saved.mine) ? saved.mine : []).filter(card);
 if (saved.mine && saved.mine.length) $$('.cta .btn:first-child,.last .btn').forEach((b) => { b.textContent = 'Open my wallet'; });
 
+// ---- search at the top: tap a match to open the app with that card picked ----
+$('#hfind').insertAdjacentHTML('afterbegin', icon('find'));
+$('#hq').oninput = (e) => {
+  const q = e.target.value.trim(), l = q ? KC.find(CARDS, q).slice(0, 5) : [], box = $('#hits');
+  box.hidden = !q;
+  box.innerHTML = l.map((c) => `<li><a href="app.html?add=${c.id}">${face(c, 1)}<div class="g"><b>${esc(full(c))}</b><span>Tap to add</span></div></a></li>`).join('') || '<li><a href="app.html?own=1"><div class="g"><b>We don’t have that card yet</b><span>Tap to add it yourself</span></div></a></li>';
+};
+
 // ---- hero: one example after another, worked out by the same engine as the app ----
 const LINES = [
   ['zepto', 1200, 'Doodh, bread, cashback.'], ['swiggy', 600, 'Biryani bhi, bachat bhi.'], ['myntra', 2000, 'New kurta. Right card.'],
