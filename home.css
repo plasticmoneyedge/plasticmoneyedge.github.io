@@ -98,3 +98,6 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .fan{position:absolute;left:50%;bottom:72px;width:118px;margin-left:-59px;aspect-ratio:.64;z-index:2}.fan .face{position:absolute;inset:0;transform-origin:50% 100%;border-radius:14px;box-shadow:0 12px 20px -10px #000000a6;will-change:transform}
 @media(min-width:900px){.pane{padding:96px 0 120px}.pane.p-hero{padding-bottom:64px}.p-last .last{padding:0}}
 .home .p-follow .btn.alt{background:var(--card)}
+@media(max-width:374px){.home .btn.go i{display:none}}
+.btn.go{gap:.28em}.btn.go i{font-style:normal}
+@media(max-width:400px){.home header .wrap{gap:8px}.home .btn.go{padding:6px 10px}}

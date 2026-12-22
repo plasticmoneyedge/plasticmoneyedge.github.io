@@ -1,7 +1,8 @@
 @font-face{font-family:Anek;src:url(fonts/anek.woff2) format("woff2");font-weight:400 800;font-stretch:75% 125%;font-display:swap;unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
 @font-face{font-family:Anek;src:url(fonts/anek-rupee.woff2) format("woff2");font-weight:400 800;font-stretch:75% 125%;font-display:swap;unicode-range:U+20B9}
 :root{color-scheme:light;--bg:#fff8ec;--card:#fff;--ink:#2a1a4a;--mute:#655a7d;--line:#ebdfd2;--deep:#6a35e8;--on:#fff;--soft:#f1e6ff;--win:#ffd05c;--winInk:#3d2600;--good:#0d7a43;--bad:#b8283a;--hide1:#8a55ff;--hide2:#4b1fb8;--shade:#2a1a4a}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171026;--card:#241a3a;--ink:#f6f0ff;--mute:#b9add2;--line:#3b2d5b;--deep:#bda3ff;--on:#1c0f3d;--soft:#34274f;--good:#6fe0a0;--bad:#ff9aa6;--hide1:#7a48ec;--hide2:#35148a;--shade:#000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171026;--card:#241a3a;--ink:#f6f0ff;--mute:#b9add2;--line:#3b2d5b;--deep:#bda3ff;--on:#1c0f3d;--soft:#34274f;--good:#6fe0a0;--bad:#ff9aa6;--hide1:#7a48ec;--hide2:#35148a;--shade:#000}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#171026;--card:#241a3a;--ink:#f6f0ff;--mute:#b9add2;--line:#3b2d5b;--deep:#bda3ff;--on:#1c0f3d;--soft:#34274f;--good:#6fe0a0;--bad:#ff9aa6;--hide1:#7a48ec;--hide2:#35148a;--shade:#000}} /* only when scripts are off */
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Anek,system-ui,sans-serif;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
@@ -187,3 +188,9 @@ a.btn{text-decoration:none}.how3 a.btn{display:grid;place-items:center}.how3 .bt
 .shut{max-width:460px;margin:14px auto 0}.shut h2{margin-top:24px}@media(min-width:860px){.shut{max-width:none;display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center;margin-top:36px}}
 /* upgrade reminder */
 .up4 b{font-size:19px}.up4 p{margin:3px 0 12px}.up4>div{display:flex;align-items:center;gap:20px}.up4 .btn{min-height:48px;padding:8px 18px}.up4 .link{min-height:44px}
+
+/* light or dark button, on every page */
+header .logo{margin-right:auto}#theme{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:var(--deep);display:grid;place-items:center;padding:0}#theme .ic{width:23px;height:23px;transition:rotate .4s}#theme:active .ic{rotate:40deg}
+.turning::view-transition-old(root),.turning::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media(max-width:374px){header .wrap{gap:8px}#theme{width:40px;height:40px}.safe{font-size:12.5px}}
+@media(max-width:344px){header .logo{font-size:15px}header .logo img{width:32px;height:32px}.safe{font-size:12px}}
