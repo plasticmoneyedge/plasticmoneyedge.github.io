@@ -1,6 +1,6 @@
 # Konsa Card?
 
-Add your credit cards by name, pick a shop, and a cat holds up the card that gives the most back. No card numbers, no login. Everything stays in the browser.
+Add your credit cards by name, pick a shop, and a genie holds up the card that gives the most back. No card numbers, no login. Everything stays in the browser.
 
 Plain HTML, CSS and JavaScript. No build step: open `index.html`, or serve the folder.
 
@@ -8,8 +8,11 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html`, or serve the f
 | --- | --- |
 | `rates.js` | Reward rules for every card, and the list of shops. **Keep this one up to date.** Change a rule, update `CHECKED`, run the tests. |
 | `engine.js` | Works out the reward: point blocks, limits, minimum payments, yearly steps, and a year of spending for Next card. |
+| `index.html`, `home.js`, `home.css` | The website: live demo, yearly comparison, calculators, questions. Uses the same rates and engine as the app. |
+| `app.html` | The app itself. This is what opens from the Home screen icon. |
+| `tools.js` | The three calculators (minimum due, no-cost EMI, yearly fee). |
 | `art.js` | Tile colours, which picture each shop shows, card patterns and icons. No bank, network or shop logos. |
-| `pics/` | 3D pictures and the cat: Microsoft Fluent Emoji, MIT licence (`pics/LICENSE`). |
+| `pics/` | 3D pictures and the genie (six moods): Microsoft Fluent Emoji, MIT licence (`pics/LICENSE`). |
 | `app.js`, `style.css`, `index.html` | The app. |
 | `sw.js`, `manifest.webmanifest` | Make it installable and work offline. Raise `CACHE` in `sw.js` when you add a file. |
 | `test.js` | Run `node test.js`. Includes worked examples from the banks' own terms. |

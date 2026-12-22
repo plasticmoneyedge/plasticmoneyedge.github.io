@@ -3,7 +3,7 @@
   "name": "Konsa Card?",
   "short_name": "Konsa Card",
   "description": "See which of your credit cards gives the most back before you pay.",
-  "start_url": "./",
+  "start_url": "app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fff8ec",

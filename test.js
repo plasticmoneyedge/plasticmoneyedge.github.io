@@ -97,10 +97,19 @@ const T = {
     assert.equal(year([], am, { now }).net, 0);
     const two = year([c, C('icici-amazon')], am, { now }); assert(two.rewards >= 6000);
   },
+  'calculators'() {
+    const t = require('./tools.js'), near = (a, b) => assert(Math.abs(a - b) < 0.5, `${a} not ${b}`);
+    const one = t.fixed(1000, 3.5, 5000); assert.equal(one.months, 1); near(one.extra, 41.3); // 3.5% + 18% GST on it
+    const m = t.minDue(50000, 3.5); assert(m.months > 200 && !m.never && m.extra > 50000, JSON.stringify(m));
+    assert(t.minDue(50000, 6).never); assert(t.fixed(50000, 3.5, 1000).never); assert(t.fixed(50000, 3.5, 5000).months < 15);
+    const e = t.emi(12000, 1, 12, 100, 5); near(e.gst, (12000 - 12000 / 1.01) * .18); near(e.fees, 118); near(e.lost, 600); near(t.emi(6000, 6, 0, 0, 0).total, 0);
+    near(t.worth(1000, 5, 1), 29500); assert.equal(t.worth(1000, 1, 1), Infinity);
+  },
   'every place has a colour and a picture, and every picture is there'() {
     const fs = require('fs'), have = (n) => fs.existsSync(`${__dirname}/pics/${n}.webp`);
     for (const p of D.PLACES) { assert(/^#/.test(A.tile(p)), p.id); assert(have(A.shows(p)), p.id); }
     for (const n of A.FILES) assert(have(n), n);
+    for (const [, f] of fs.readFileSync(__dirname + '/sw.js', 'utf8').matchAll(/'([\w./-]+\.(?:js|css|html|png|woff2|webmanifest))'/g)) assert(fs.existsSync(__dirname + '/' + f), f);
     for (const f of fs.readdirSync(__dirname + '/pics')) if (f.endsWith('.webp')) assert(A.FILES.includes(f.slice(0, -5)), 'unused ' + f);
     for (const id of Object.keys(A.TILE)) assert(P(id), 'colour without a place: ' + id);
     for (const [n] of D.SECTIONS) assert(have(A.SEC[n]), n); for (const k of Object.keys(D.CATS)) assert(A.CATPIC[k] && A.KIND[k], k);

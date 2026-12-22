@@ -3,28 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Konsa Card? Pay with the right credit card</title>
-<meta name="description" content="Add your credit cards by name and see which one gives the most back before you pay. No card numbers, no login.">
+<title>Konsa Card? Know which credit card to use before you pay</title>
+<meta name="description" content="Free for India. Add your credit cards by name, pick a shop, and see which card gives the most back in rupees. No card numbers, no login.">
+<meta property="og:title" content="Konsa Card? Ask the genie before you pay">
+<meta property="og:description" content="See which of your credit cards gives the most back. No card numbers, no login.">
 <meta name="theme-color" content="#fff8ec" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#171026" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
 </head>
-<body>
-<header><div class="wrap"><button class="logo" id="home" aria-label="Konsa Card, home">Konsa<i>Card?</i></button><div class="safe">No card numbers.<br>No login.</div></div></header>
-<main class="wrap" id="app" tabindex="-1"></main>
+<body class="home">
+<header><div class="wrap"><a class="logo" href="#top" aria-label="Konsa Card, top of page">Konsa<i>Card?</i></a><a class="btn go" href="app.html">Open the app</a></div></header>
+<main id="top">
+<section class="wrap first">
+  <div>
+    <h1>Konsa card? <span>Ask the genie.</span></h1>
+    <p class="lead">Tell him which credit cards you have and where you’re paying. He shows the card that gives the most back, in rupees.</p>
+    <div class="cta"><a class="btn" href="app.html">Pick my cards</a><a class="btn alt" href="#try">Try it here</a></div>
+    <ul class="facts"><li>No card numbers</li><li>No login</li><li>Free</li></ul>
+  </div>
+  <div class="show" id="show"></div>
+</section>
+<section class="run" aria-label="Some of the shops we cover"><p id="count"></p><div class="belt" id="belt"></div></section>
+
+<section class="wrap try" id="try">
+  <div class="steps">
+    <h2>Make a wish. Right here.</h2>
+    <p class="mute">This is the real app. We’ve picked three cards as an example, so tap to choose yours.</p>
+    <h3>Which cards do you have?</h3><div class="slide" id="have" role="group" aria-label="Your cards"></div>
+    <h3>Where are you paying?</h3><div class="slide" id="where" role="group" aria-label="Shop"></div>
+    <h3><label for="amt">How much?</label><output id="amtv" for="amt"></output></h3><input type="range" id="amt" min="100" max="10000" step="100" value="1200">
+  </div>
+  <div class="phone"><div id="ans" aria-live="polite"></div></div>
+</section>
+
+<section class="wrap"><div class="year">
+  <div><h2>One card for everything? See what you miss.</h2>
+    <p>Based on the cards you picked above, and a usual mix of shopping, food, groceries and bills.</p>
+    <label for="mon">I spend each month <output id="monv" for="mon"></output></label><input type="range" id="mon" min="5000" max="100000" step="5000" value="30000"></div>
+  <div class="gap" id="gap" aria-live="polite"></div>
+</div></section>
+
+<section class="wrap how"><h2>Three taps, then pay</h2><ol>
+  <li><div class="art" id="h1"></div><b>Add your cards by name</b><span>“SBI Cashback”, “Millennia”. Never a number, CVV or bank login.</span></li>
+  <li><div class="art" id="h2"></div><b>Tap the shop</b><span>Online or in a shop, it knows the difference. Rates often change between the two.</span></li>
+  <li><div class="art" id="h3"></div><b>Use the card he holds up</b><span>You see the reward in rupees, the monthly limit left and your next best card.</span></li>
+</ol></section>
+
+<section class="wrap tools" id="tools"><h2>Free card calculators</h2><p class="mute">For the things banks print in small letters.</p>
+  <details open><summary><span id="t1"></span><b>What if I pay only the minimum due?</b></summary><div class="calc" id="c-min"></div></details>
+  <details><summary><span id="t2"></span><b>What does a no-cost EMI really cost?</b></summary><div class="calc" id="c-emi"></div></details>
+  <details><summary><span id="t3"></span><b>Is my yearly fee worth it?</b></summary><div class="calc" id="c-fee"></div></details>
+</section>
+
+<section class="wrap faq"><div><h2>Fair questions</h2><div id="fq"></div></div><div>
+  <details><summary>Is it safe to add my cards?</summary><p>You only pick card names from a list. There is nowhere to type a card number, expiry date or CVV. Your list stays in your own browser and is never sent to us.</p></details>
+  <details><summary>Where do the reward rates come from?</summary><p>From each bank’s own website and terms. Where a bank’s page can’t be read directly, the card shows a note asking you to confirm. When two figures were possible, we used the lower one. Last checked <span id="checked"></span>.</p></details>
+  <details><summary>My card isn’t in the list. What now?</summary><p>Add it yourself: type its name, its reward rate online and in shops, and any monthly limit. It then competes with your other cards like the rest.</p></details>
+  <details><summary>Does it count monthly limits?</summary><p>Yes. Save a payment after you make it, and the app knows how much of each card’s limit is left. When a limit is used up, the genie picks another card.</p></details>
+  <details><summary>Do you earn money if I apply for a card?</summary><p>No. There are no apply links, no ads and no paid placements.</p></details>
+  <details><summary>How do I get it on my phone’s Home screen?</summary><p>Open the app in your phone’s browser, open the browser menu and choose “Add to Home screen”. After that it opens like any other app, even without internet.</p></details>
+</div></section>
+
+<section class="wrap"><div class="last"><div><h2>Your next payment is coming. Konsa card?</h2><a class="btn sun" href="app.html">Pick my cards</a></div><div id="bye"></div></div></section>
+</main>
 <div class="wrap"><footer>
-  <p>Estimates from each bank’s published terms, checked <span id="checked"></span>. Your bank decides the final reward and can change its terms, so check its page for big payments. EMI payments usually earn nothing.</p>
-  <p>Not a bank, and not connected to any bank, card network or shop. Shop names belong to their owners. Pictures: Microsoft Fluent Emoji. Your cards and payments are saved only in this browser. We don’t receive them.</p>
+  <p>Rewards shown are estimates from each bank’s published terms. Your bank decides the final reward and can change its terms.</p>
+  <p>Not a bank, and not connected to any bank, card network or shop. Shop and card names belong to their owners. Pictures: Microsoft Fluent Emoji.</p>
 </footer></div>
-<nav aria-label="Main" id="nav" hidden><div></div></nav>
-<dialog id="card" class="pop" aria-labelledby="ct"></dialog>
-<div id="toast" role="status"></div>
 <script src="rates.js"></script>
 <script src="engine.js"></script>
 <script src="art.js"></script>
-<script src="app.js"></script>
+<script src="tools.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

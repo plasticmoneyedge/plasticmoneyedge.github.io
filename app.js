@@ -1,8 +1,6 @@
-const { CARDS, SECTIONS, PLACES, CATS, CHECKED } = KC_DATA, { icon, pic, tile, shows, SEC, CATPIC, pattern } = KC_ART, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
+const { CARDS, SECTIONS, PLACES, CATS, CHECKED } = KC_DATA, { icon, pic, tile, shows, SEC, CATPIC, bg, face, genie, stage, esc, inr } = KC_ART, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 document.body.insertAdjacentHTML('afterbegin', KC_ART.DEFS);
 $('#checked').textContent = CHECKED;
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const inr = (n) => { n = Math.abs(n) < 0.005 ? 0 : n; return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: n > 0 && n < 10 && n % 1 ? 2 : 0 }); };
 const pct = (n) => +n.toFixed(2) + '%', short = (n) => +n.toFixed(n < 1 ? 2 : 1) + '%';
 const all = () => [...S.own.map(KC.own), ...CARDS], card = (id) => all().find((c) => c.id === id);
 const place = (id) => PLACES.find((p) => p.id === id) || S.sites.find((p) => p.id === id);
@@ -22,11 +20,6 @@ const toastBox = $('#toast'); // kept, because a sheet that redraws would drop i
 function toast(t) { const e = toastBox; (($('dialog.pop[open]')) || document.body).append(e); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); }
 
 // ---- drawings ----
-const bg = (c) => `--a:${c.col[0]};--b:${c.col[1]}`;
-const face = (c, mini, cls = '', style = '') => `<div class="face${mini ? ' mini' : ''} ${cls}" style="${bg(c)};${style}" ${mini ? 'aria-hidden="true"' : ''}><svg class="pt"><use href="#pt${pattern(c.id)}"/></svg><i class="sh"></i>${mini ? '' : `<small>${esc(c.bank)}</small><b>${esc(c.name)}</b><svg class="chip" viewBox="0 0 44 34" aria-hidden="true"><use href="#chip"/></svg><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><use href="#tap"/></svg>`}</div>`;
-// The cat holds up the best card. Its mood follows the reward.
-const cat = (mood, c = '') => pic('cat_' + mood, 'cat ' + c);
-const stage = (mood, say, c, cls = '', bits = ['coin', 'sparkles', 'coin']) => `<div class="stage ${cls}">${bits.map((b, i) => pic(b, 'bit b' + i)).join('')}${cat(mood)}${c ? face(c, 0, 'up') : ''}<div class="say">${say}</div></div>`;
 const full = (c) => c.bank + ' ' + c.name;
 const ranked = (p, a) => KC.rank(S.mine.map(card), p, a, { opts: S.opts, log: S.log });
 
@@ -60,7 +53,7 @@ function draw() {
 // ---- choose cards ----
 function drawPick() {
   const first = view === 'start', demo = ['sbi-cashback', 'hdfc-millennia', 'axis-ace'].map((id) => CARDS.find((c) => c.id === id)), ex = KC.rank(demo, at('zepto', true), 1200, {})[0];
-  app.innerHTML = `${first ? `<section class="hero"><div><h1>Which card should you pay with?</h1><p class="lead">Tell us which credit cards you have. Pick a shop, and the cat holds up the one that gives the most back.</p><button class="btn" id="jump">Pick my cards</button></div>
+  app.innerHTML = `${first ? `<section class="hero"><div><h1>Which card should you pay with?</h1><p class="lead">Tell us which credit cards you have. Pick a shop, and the genie holds up the one that gives the most back.</p><button class="btn" id="jump">Pick my cards</button></div>
       <figure>${stage('love', `${inr(ex.value)} back!`, ex.card, 'tall')}<figcaption>Example: ₹1,200 at Zepto, best of three cards</figcaption></figure></section><h2 id="mine">Which cards do you have?</h2>` : `<h2>Add or change cards</h2><p class="mute">Tap every card you have, then save.</p>`}
     <div class="field find"><label for="q">Find your card</label><div class="find">${icon('find')}<input id="q" type="search" placeholder="Millennia, Flipkart, Kotak…" value="${esc(query)}" autocomplete="off"></div></div>
     <div class="strip" id="banks" role="group" aria-label="Show one bank"></div><div id="grid"></div><div class="dock"><button class="btn full" id="done"></button></div>`;
@@ -212,7 +205,7 @@ function result() {
     ${c.seen === 'search' ? `<div class="warn">We couldn’t open ${esc(c.bank)}’s page ourselves to check this rate. <a href="${c.url}" target="_blank" rel="noopener">See it on the bank’s site</a>.</div>` : ''}
     ${rest.length ? list(rest, p, 'Your other cards', w.value) : '<p class="mute" style="margin-top:16px">Add another card to compare. <button class="link" data-add>Add cards</button></p>'}`;
   // The card only pops up when the answer changes, not on every key press
-  if (shown === c.id + p.id) $$('.up,.cat', box).forEach((e) => { e.style.animation = 'none'; });
+  if (shown === c.id + p.id) $$('.up,.who', box).forEach((e) => { e.style.animation = 'none'; });
   shown = c.id + p.id; bind();
 }
 const list = (l, p, t, best) => l.length ? `<h3>${t}</h3><ul class="rows">${l.map((r) => `<li>${face(r.card, 1)}<div class="g"><b>${esc(full(r.card))}</b><span>${reason(r, p)}</span>${best ? `<div class="len"><i style="width:${r.value / best * 100}%"></i></div>` : ''}</div><div class="v">${inr(r.value)}<br><button class="link small" style="padding:0" data-log="${r.card.id}" aria-label="I paid with ${esc(full(r.card))}">I used this</button></div></li>`).join('')}</ul>` : '';
