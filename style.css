@@ -37,21 +37,24 @@ nav button{flex:1;background:none;border:0;padding:8px 2px 9px;min-height:66px;f
 nav button span{width:58px;height:33px;border-radius:17px;display:grid;place-items:center}nav button img{width:27px;height:27px;opacity:.75}nav button[aria-current]{color:var(--deep)}nav button[aria-current] span{background:var(--soft)}nav button[aria-current] img{opacity:1;width:30px;height:30px}
 
 /* a card */
-.face{position:relative;aspect-ratio:1.586;border-radius:14px;container-type:inline-size;color:#fff;background:radial-gradient(70% 90% at 88% 18%,color-mix(in srgb,var(--b) 70%,#fff),#0000 70%),linear-gradient(135deg,color-mix(in srgb,var(--a) 82%,#000) 10%,var(--a) 42%,var(--b) 115%);overflow:hidden;box-shadow:0 12px 20px -12px #0009;text-align:left}
-.face .pt{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.1;opacity:.2}.pt .f,.pt .d{stroke:none}
-.face .obj{position:absolute;width:43%;right:1%;top:7%;rotate:8deg;filter:drop-shadow(0 6px 7px #0000006b)}
-.face::before{content:"";position:absolute;inset:0;background:linear-gradient(20deg,#000b,#0005 38%,#0000 62%);z-index:1}
-.face .sh{position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,#0000 30%,#ffffff30 38%,#ffffff0d 50%,#0000 51%)}
-.face::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff30,inset 0 1.5px 0 #ffffff80,inset 0 -2px 0 #0000004d}
-.face.metal{background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,#0000 1px 3px),radial-gradient(80% 90% at 85% 10%,color-mix(in srgb,var(--b) 62%,#d9c9a0),#0000 72%),linear-gradient(135deg,color-mix(in srgb,var(--a) 45%,#0a0a0d),color-mix(in srgb,var(--a) 70%,#17171c) 50%,color-mix(in srgb,var(--b) 45%,#15151a))}
-.metal .pt{stroke:#f0d493;opacity:.42}.metal .pt .f,.metal .pt .d{fill:#f0d49326}.face.metal b,.face.metal small{color:#ffeec4}.metal::after{box-shadow:inset 0 0 0 1.5px #e8c97e8c,inset 0 2px 0 #fff3cf99}
-.face small,.face b{position:absolute;left:8%;right:8%;z-index:2;text-shadow:0 1px 3px #0009}
-.face small{top:9%;right:auto;white-space:nowrap;font-size:max(12px,5.6cqw);line-height:1.15;font-weight:600}
-.face b{bottom:9%;font-size:max(15px,8.8cqw);line-height:1.02;font-weight:800}
-.face .chip{position:absolute;left:8%;top:35%;width:15%;z-index:2}.face .tap{position:absolute;left:25%;top:36.500%;width:9%;opacity:.9;z-index:2}
+.face{position:relative;aspect-ratio:1.586;border-radius:14px;container-type:inline-size;color:#fff;background:var(--a);overflow:hidden;box-shadow:0 12px 20px -12px #0009;text-align:left}
+.face::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff2e,inset 0 1.5px 0 #ffffff70}
+.face small,.face b{position:absolute;left:8%;z-index:2;white-space:nowrap}.face small{top:9%;font-size:max(12px,5.6cqw);line-height:1.15;font-weight:700}
+/* real card look */
+.real{background:linear-gradient(160deg,color-mix(in srgb,var(--a) 90%,#fff),var(--a) 45%,color-mix(in srgb,var(--a) 72%,#000))}
+.real .pt{position:absolute;width:128%;left:-2%;top:-52%;overflow:visible;fill:none;stroke:var(--b);stroke-width:.8;opacity:.5}
+.real .sh{position:absolute;inset:0;z-index:1;background:linear-gradient(112deg,#0000 25%,#ffffff38 40%,#ffffff12 52%,#0000 66%),linear-gradient(0deg,#0008,#0000 42%)}
+.real small,.real b{text-shadow:0 1px 3px #0008}.real b{bottom:9%;right:8%;white-space:normal;font-size:max(15px,8.8cqw);line-height:1.02;font-weight:700}
+.real .chip{position:absolute;left:8%;top:35%;width:15%;z-index:2}.real .tap{position:absolute;left:25%;top:36.500%;width:9%;z-index:2}
+/* big bold name */
+.bold u{position:absolute;right:7%;top:9%;width:7.500%;aspect-ratio:1;border-radius:50%;background:var(--b)}
+.bold b{color:var(--b);font-weight:800;line-height:.88;font-stretch:88%;letter-spacing:-.035em}.bold .lie{bottom:8%}.bold .up2{display:none}
+.bold.mini b{left:0;right:0;top:0;bottom:0;display:grid;place-items:center;font-size:24px}
 /* standing up, for the deck */
-.stand .face{aspect-ratio:.64;border-radius:18px;background-size:auto}.stand .face .obj{width:86%;right:-6%;top:29%}.stand .face small{top:6%;font-size:max(13px,8cqw)}.stand .face .chip{top:18%;width:23%}.stand .face .tap{left:36%;top:18.800%;width:14%}.stand .face b{bottom:6%;font-size:max(19px,14cqw)}
-.face.mini{width:54px;flex:none;border-radius:7px;box-shadow:none}.face.mini .pt{stroke-width:3}.face.mini .obj{width:60%;right:4%;top:6%;filter:none}
+.stand .face{aspect-ratio:.64;border-radius:18px}.stand .face small{top:6%;font-size:max(13px,8.2cqw)}
+.stand .pt{width:250%;left:-20%;top:4%}.stand .chip{top:18%;width:23%}.stand .tap{left:36%;top:18.800%;width:14%}.stand .real b{bottom:6%;font-size:max(18px,12.500cqw)}
+.stand .bold u{top:5.500%;width:10%}.stand .lie{display:none}.stand .up2{display:block;left:54%;top:55%;transform:translate(-50%,-50%) rotate(-90deg)}
+.face.mini{width:54px;flex:none;border-radius:7px;box-shadow:none}.face.mini .pt{stroke-width:2.4}
 
 /* the smiley and the best card */
 .stage{position:relative;height:282px;border-radius:28px;overflow:hidden;background:radial-gradient(70% 80% at 62% 40%,#b48bff,#0000),linear-gradient(155deg,var(--hide1),var(--hide2));isolation:isolate}

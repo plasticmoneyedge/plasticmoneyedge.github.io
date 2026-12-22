@@ -45,7 +45,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 
 .how ol{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:30px}.how li b{display:block;font-size:22px;line-height:1.15;margin:16px 0 4px}.how li span{color:var(--mute)}
 .art{height:210px;border-radius:28px;background:var(--soft);position:relative;overflow:hidden}
-#h1 .deck{width:106px;margin:20px auto 0}#h1 .face{border-radius:12px}#h1 .face small{font-size:12px}#h1 .face b{font-size:15px}
+#h1 .deck{width:106px;margin:20px auto 0}#h1 .face{border-radius:12px}#h1 .face small{font-size:12px}#h1 .face b{margin:0}#h1 .real b{font-size:15px}
 #h1{overflow:hidden}
 #h2{display:grid;grid-template-columns:repeat(3,72px);gap:14px;place-content:center}#h2 i{--s:72px}
 #h3,#bye{background:radial-gradient(70% 80% at 50% 40%,#b48bff,#0000),linear-gradient(155deg,var(--hide1),var(--hide2))}#h3 .who{width:168px;margin:21px auto 0}.c1,.c2,.c3{position:absolute;width:46px}.c1{left:9%;top:52%;rotate:-14deg}.c2{right:10%;top:16%;rotate:16deg}.c3{right:8%;bottom:14%}

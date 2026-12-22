@@ -41,38 +41,55 @@
   const icon = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
   const SEC = { 'Shopping': 'bags', 'Quick delivery and groceries': 'basket', 'Food': 'noodles', 'Fashion and beauty': 'dress', 'Electronics': 'laptop', 'Travel': 'suitcase', 'Cabs, movies and services': 'taxi', 'Medicines': 'pill', 'Petrol pump': 'pump', 'Bills and recharge': 'bulb', 'Gold and watches': 'ring', 'Insurance, rent, fees': 'shield', 'Anything else': 'star' };
 
-  // Six engraved patterns shared by all card faces, drawn once and reused
-  const R = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
-  const wave = (y, a, f) => { let d = ''; for (let x = -10; x <= 330; x += 10) d += (d ? 'L' : 'M') + x + ' ' + (y + Math.sin(x / f + y / 40) * a).toFixed(1); return d; };
-  const PAT = [
-    R(11, (i) => `<circle cx="292" cy="196" r="${24 + i * 20}"/>`),
-    R(13, (i) => `<path d="${wave(14 + i * 15, 14 - i * .5, 34)}"/>`),
-    R(9, (i) => `<path d="M${110 + i * 26} -6 ${10 + i * 40} 208"/>`) + '<path class="f" d="M196 0h124v202H110z"/>',
-    R(9, (y) => R(13, (x) => `<circle class="d" cx="${116 + x * 17}" cy="${20 + y * 20}" r="${(.8 + (x / 13) * 4).toFixed(1)}"/>`)),
-    '<circle class="f" cx="266" cy="60" r="96"/><circle class="f" cx="196" cy="168" r="82"/><circle cx="266" cy="60" r="96"/><circle cx="196" cy="168" r="82"/>',
-    R(10, (i) => `<path d="M${318 - i * 2} ${-6 + i * 4}C${236 - i * 15} ${30 + i * 5} ${300 - i * 20} ${122 + i * 4} ${168 - i * 12} 208"/>`),
-  ];
-  const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${PAT.map((p, i) => `<symbol id="pt${i}" viewBox="0 0 320 202" preserveAspectRatio="xMidYMid slice">${p}</symbol>`).join('')}
-    <symbol id="chip" viewBox="0 0 44 34"><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".45" stop-color="#d9ae52"/><stop offset=".6" stop-color="#f7dc92"/><stop offset="1" stop-color="#b98a35"/></linearGradient><rect x=".5" y=".5" width="43" height="33" rx="7" fill="url(#cg)" stroke="#7d5c1c"/><path d="M0 11.500h12q3 0 3 3v5q0 3-3 3H0M44 11.500H32q-3 0-3 3v5q0 3 3 3h12M15 0v8q0 3.500 3 3.500h8q3 0 3-3.500V0M15 34v-8q0-3.500 3-3.500h8q3 0 3 3.500v8" stroke="#80601f" stroke-width="1.200" fill="none"/></symbol>
+  // Flowing lines like the ones on bank notes: four versions, drawn once and reused by every card
+  const flow = (n, turn, deep) => Array.from({ length: 24 }, (_, i) => {
+    let d = ''; const r = 14 + i * 11;
+    for (let t = 0; t <= 360; t += 4) { const w = t * Math.PI / 180, q = r * (1 + deep * Math.cos(n * w + i * turn)); d += (d ? 'L' : 'M') + (150 + q * Math.cos(w)).toFixed(1) + ' ' + (150 + q * Math.sin(w)).toFixed(1); }
+    return `<path d="${d}Z"/>`;
+  }).join('');
+  const PAT = [flow(9, .23, .2), flow(5, .16, .24), flow(7, -.2, .18), flow(4, .3, .2)];
+  const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${PAT.map((p, i) => `<symbol id="pt${i}" viewBox="0 0 300 300" overflow="visible">${p}</symbol>`).join('')}
+    <symbol id="chip" viewBox="0 0 44 34"><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f6f8"/><stop offset=".5" stop-color="#cdd3d9"/><stop offset="1" stop-color="#e6eaee"/></linearGradient><rect x=".5" y=".5" width="43" height="33" rx="7" fill="url(#cg)" stroke="#7b828c"/><path d="M0 11.500h12q3 0 3 3v5q0 3-3 3H0M44 11.500H32q-3 0-3 3v5q0 3 3 3h12M15 0v8q0 3.500 3 3.500h8q3 0 3-3.500V0M15 34v-8q0-3.500 3-3.500h8q3 0 3 3.500v8" stroke="#7b828c" stroke-width="1.200" fill="none"/></symbol>
     <symbol id="tap" viewBox="0 0 24 24"><path d="M5 8.500a7 7 0 0 1 0 7M9 6a11 11 0 0 1 0 12M13 3.500a15 15 0 0 1 0 17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol></svg>`;
   const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const pattern = (id) => hash(id) % PAT.length;
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const inr = (n) => { n = Math.abs(n) < 0.005 ? 0 : n; return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: n > 0 && n < 10 && n % 1 ? 2 : 0 }); };
-  // What each card shows, by what it is best known for. Our own drawings, not the banks' artwork
-  const THEME = [[/swiggy/, 'noodles'], [/eazydiner/, 'plate'], [/amazon/, 'box'], [/flipkart|superelite/, 'bags'], [/tataneu/, 'gift'], [/airtel/, 'signal'], [/irctc/, 'bullet'],
-    [/bpcl|hpcl|indianoil|jiobp|idfc-power/, 'pump'], [/indigo|krisflyer|kotak-air|adani/, 'takeoff'], [/atlas|horizon|miles|travel|mmt|scapia/, 'globe'], [/apollo/, 'pill'], [/pulse/, 'muscle'], [/sbi-titan/, 'watch'],
-    [/shoppersstop|landmark/, 'handbag'], [/reliance|shoprite/, 'cart'], [/samsung/, 'phone'], [/phonepe|paytm|supermoney|upi|cred|811|edgeplus|fibe/, 'recharge'], [/csk|league/, 'ball'], [/myzone|treats/, 'popcorn'],
-    [/simplyclick/, 'laptop'], [/simplysave/, 'basket'], [/cashback|axis-ace|millennia|moneyback|live|idfc-hello/, 'coin']];
   const METAL = /infinia|diners|regalia|emeralde|sapphiro|rubyx|times-black|magnus|select|privilege|solitaire|royale|zen$|pinnacle|legend|prime$|elite|black|wealth|zenith|vetta|premier|eterna|icon|nova|purple/;
-  const look = (c) => ({ show: c.own ? 'purse' : (THEME.find(([r]) => r.test(c.id)) || [])[1], metal: METAL.test(c.id) });
-  const bg = (c) => `--a:${c.col[0]};--b:${c.col[1]}`;
-  const face = (c, mini, cls = '', style = '') => { const l = look(c); return `<div class="face${mini ? ' mini' : ''}${l.metal ? ' metal' : ''} ${cls}" style="${bg(c)};${style}" ${mini ? 'aria-hidden="true"' : ''}><svg class="pt"><use href="#pt${pattern(c.id)}"/></svg>${l.show ? pic(l.show, 'obj') : ''}<i class="sh"></i>${mini ? '' : `<small>${esc(c.bank)}</small><b>${esc(c.name)}</b><svg class="chip" viewBox="0 0 44 34" aria-hidden="true"><use href="#chip"/></svg><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><use href="#tap"/></svg>`}</div>`; };
+  // Colours: white text stays readable on the card, and the second colour stays readable on the first
+  const rgb = (h) => { h = h.slice(1); if (h.length === 3) h = [...h].map((x) => x + x).join(''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+  const lum = (c) => c.map((v) => ((v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [.2126, .7152, .0722][i], 0);
+  const ratio = (x, y) => { const [h, l] = [lum(x), lum(y)].sort((p, q) => q - p); return (h + .05) / (l + .05); };
+  const mix = (x, y, t) => x.map((v, i) => Math.round(v + (y[i] - v) * t));
+  const ink = (c) => {
+    let a = rgb(c.col[0]), b = rgb(c.col[1]); while (ratio(a, [255, 255, 255]) < 4.5) a = mix(a, [0, 0, 0], .05);
+    if (METAL.test(c.id)) b = mix(b, [233, 200, 125], .6);
+    while (ratio(b, a) < 4) b = mix(b, [255, 255, 255], .08);
+    return [a, b].map((x) => `rgb(${x})`);
+  };
+  const bg = (c) => { const [a, b] = ink(c); return `--a:${a};--b:${b}`; };
+  // Big-name style: one or two lines, whichever lets the letters be larger
+  const wide = (t) => [...t].reduce((n, c) => n + (/[ilIj.!' ]/.test(c) ? .26 : /[mwMW]/.test(c) ? .74 : /[A-Z0-9+]/.test(c) ? .57 : .47), 0);
+  const fitName = (name, long, one, two) => {
+    const best = { l: [name], z: Math.min(one, long / wide(name)) }, w = name.split(' ');
+    for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], z = Math.min(two, long / Math.max(...l.map(wide))); if (z > best.z) Object.assign(best, { l, z }); }
+    return best;
+  };
+  const STYLE = root.KC_STYLE || 'real';
+  const face = (c, mini, cls = '', style = '') => {
+    const top = `<div class="face ${STYLE}${mini ? ' mini' : ''} ${cls}" style="${bg(c)};${style}" ${mini ? 'aria-hidden="true"' : ''}>`;
+    if (STYLE === 'bold') {
+      if (mini) return `${top}<b>${esc(c.name[0])}</b></div>`;
+      const f = fitName(c.name, 84, 27, 17.5), t = fitName(c.name, 122, 44, 31), v = (n, k) => `<b class="${k}" style="font-size:${n.z.toFixed(1)}cqw">${n.l.map(esc).join('<br>')}</b>`;
+      return `${top}<u></u><small>${esc(c.bank)}</small>${v(f, 'lie')}${v(t, 'up2')}</div>`;
+    }
+    return `${top}<svg class="pt" viewBox="0 0 300 300"><use href="#pt${pattern(c.id)}"/></svg><i class="sh"></i>${mini ? '' : `<small>${esc(c.bank)}</small><b>${esc(c.name)}</b><svg class="chip" viewBox="0 0 44 34" aria-hidden="true"><use href="#chip"/></svg><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><use href="#tap"/></svg>`}</div>`;
+  };
   // The smiley behind the best card. Its mood follows the reward: hi, happy, love, sly, sad, shock.
   const buddy = (mood, c = '') => pic('mood_' + mood, 'who ' + c);
   const stage = (mood, say, c, cls = '', bits = ['coin', 'sparkles', 'coin']) => `<div class="stage ${cls}">${bits.map((b, i) => pic(b, 'bit b' + i)).join('')}${buddy(mood)}${c ? face(c, 0, 'up') : ''}<div class="say">${say}</div></div>`;
 
-  const api = { THEME, esc, inr, bg, face, buddy, stage, TILE, KIND, tile, shows, pic, FILES, icon, SEC, CATPIC, DEFS, pattern };
+  const api = { esc, inr, bg, face, buddy, stage, TILE, KIND, tile, shows, pic, FILES, icon, SEC, CATPIC, DEFS, pattern };
   if (typeof module !== 'undefined') module.exports = api; else root.KC_ART = api;
 })(this);

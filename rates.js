@@ -69,7 +69,7 @@
 
   const CARDS = [
     // ---- SBI Card ----
-    { id: 'sbi-cashback', bank: 'SBI Card', name: 'Cashback', col: ['#5b2a86', '#a4508b'], seen: 'page', url: SB + 'cashback-sbi-card.html',
+    { id: 'sbi-cashback', bank: 'SBI Card', name: 'Cashback', col: ['#5b2a86', '#e07ab4'], seen: 'page', url: SB + 'cashback-sbi-card.html',
       fee: 999, waive: 200000, none: ['fuel', 'wallet', 'rent', 'jewellery', 'education', 'utility', 'telecom', 'insurance', 'rail', 'govt'],
       rules: [{ grp: 'online', online: true, pct: 5, cap: 2000 }, { grp: 'offline', online: false, pct: 1, cap: 2000 }], base: { pct: 1 } },
     { id: 'sbi-simplyclick', bank: 'SBI Card', name: 'SimplyCLICK', col: ['#0f7c8c', '#33c1b1'], seen: 'page', url: SB + 'simplyclick-sbi-card.html',
@@ -95,7 +95,7 @@
       fee: 500, waive: 50000, pv: 0.2, none: ['fuel', 'wallet', 'rent', 'govt'],
       rules: [{ grp: 'ten', places: ['amazon', 'bigbasket', 'flipkart', 'relsmart', 'swiggy'], pts: 20, per: 200, cap: 2500 },
         { grp: 'groc', cats: ['grocery'], pts: 2, per: 200, cap: 1000 }, { grp: 'util', cats: ['utility'], pts: 2, per: 200, cap: 2000 }], base: { pts: 2, per: 200 } },
-    { id: 'hdfc-swiggy', bank: 'HDFC Bank', name: 'Swiggy', col: ['#ea580c', '#fdba74'], seen: 'search', url: HD + 'swiggy-hdfc-bank-credit-card',
+    { id: 'hdfc-swiggy', bank: 'HDFC Bank', name: 'Swiggy', col: ['#f26a1b', '#ffb36b'], seen: 'search', url: HD + 'swiggy-hdfc-bank-credit-card',
       fee: 500, waive: 200000, none: ['fuel', 'wallet', 'rent', 'govt', 'jewellery'],
       rules: [{ grp: 'swiggy', places: ['swiggy', 'instamart'], pct: 10, cap: 1500, min: 249 },
         { grp: 'shop', cats: ['shopping', 'fashion'], online: true, pct: 5, cap: 1500, min: 100, note: 'Only for shopping types on the bank’s list.' },
@@ -110,13 +110,13 @@
       rules: [{ grp: 'fivex', places: ['myntra', 'nykaa', 'reldigital'], pts: 25, per: 200, cap: 5000, after: 'base' },
         { grp: 'groc', cats: ['grocery'], pts: 5, per: 200, cap: 2000 }, { grp: 'util', cats: ['utility'], pts: 5, per: 200, cap: 2000 },
         { grp: 'ins', cats: ['insurance'], pts: 5, per: 200, cap: 2000 }], base: { pts: 5, per: 200 } },
-    { id: 'hdfc-infinia', bank: 'HDFC Bank', name: 'Infinia Metal', col: ['#0b1220', '#475569'], seen: 'search', url: HD + 'infinia-credit-card',
+    { id: 'hdfc-infinia', bank: 'HDFC Bank', name: 'Infinia Metal', col: ['#17181c', '#c9a55c'], seen: 'search', url: HD + 'infinia-credit-card',
       fee: 12500, waive: 1000000, pv: 1, pvNote: '₹1 for flights and hotels on SmartBuy, about ₹0.30 as statement credit.', none: ['fuel', 'wallet', 'rent', 'govt'],
       rules: [{ grp: 'groc', cats: ['grocery'], pts: 5, per: 150, cap: 2000 }, { grp: 'util', cats: ['utility'], pts: 5, per: 150, cap: 2000 },
         { grp: 'ins', cats: ['insurance'], pts: 5, per: 150, cap: 10000 }], base: { pts: 5, per: 150 } },
 
     // ---- ICICI Bank ----
-    { id: 'icici-amazon', bank: 'ICICI Bank', name: 'Amazon Pay', col: ['#1f2937', '#f59e0b'], seen: 'page', url: IC + 'amazon-pay-credit-card',
+    { id: 'icici-amazon', bank: 'ICICI Bank', name: 'Amazon Pay', col: ['#1b2733', '#f0a030'], seen: 'page', url: IC + 'amazon-pay-credit-card',
       fee: 0, none: ['fuel', 'rent', 'govt'], opt: { key: 'prime', type: 'bool', def: true, label: 'I have Amazon Prime', say: ' with Prime' },
       rules: [{ grp: 'amz', places: ['amazon'], when: ['prime', true], pct: 5 }, { grp: 'amz', places: ['amazon'], pct: 3 }], base: { pct: 1 } },
     { id: 'icici-platinum', bank: 'ICICI Bank', name: 'Platinum Chip', col: ['#64748b', '#cbd5e1'], seen: 'page', url: IC + 'platinum-chip-credit-card',
@@ -131,7 +131,7 @@
         { grp: 'daily', cats: ['grocery', 'dept', 'utility', 'telecom', 'govt'], pts: 20, per: 100, cap: 400, note: CODED }], base: { pts: 2, per: 100 } },
 
     // ---- Axis Bank ----
-    { id: 'axis-flipkart', bank: 'Axis Bank', name: 'Flipkart', col: ['#1e40af', '#facc15'], seen: 'page', url: AX + 'flipkart-axisbank-credit-card',
+    { id: 'axis-flipkart', bank: 'Axis Bank', name: 'Flipkart', col: ['#1a55c8', '#ffd23c'], seen: 'page', url: AX + 'flipkart-axisbank-credit-card',
       fee: 500, waive: 350000, none: AXNONE,
       rules: [{ grp: 'myntra', places: ['myntra'], pct: 7.5, cap: 4000, capPer: 'quarter' }, { grp: 'flipkart', places: ['flipkart'], pct: 5, cap: 4000, capPer: 'quarter' },
         { grp: 'cleartrip', places: ['cleartrip'], pct: 5, cap: 4000, capPer: 'quarter' }, { grp: 'four', places: ['swiggy', 'uber', 'pvr'], pct: 4 }], base: { pct: 1 } },
