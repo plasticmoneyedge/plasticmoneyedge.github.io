@@ -16,7 +16,7 @@ let S = { mine: [], opts: {}, log: [], place: 'amazon', on: true, last: { on: 'a
 try { S = { ...S, ...JSON.parse(localStorage.getItem('kc.v1') || '{}') }; S.mine = S.mine.filter(card); S.log = S.log.filter((e) => card(e.card)); S.recent = S.recent.filter(place); if (!place(S.place)) S.place = 'amazon'; if (!fits(place(S.place))) S.on = !S.on; } catch (e) {}
 function save() { try { localStorage.setItem('kc.v1', JSON.stringify(S)); return true; } catch (e) { return false; } }
 // ---- plan: trial, free or Pro (see pro.js) ----
-const P = KC_PRO; let mem = { trial: null, seen: '', keys: [] }, plan;
+const P = KC_PRO; let mem = { trial: null, seen: '', keys: [], auto: null }, plan;
 try { mem = { ...mem, ...JSON.parse(localStorage.getItem('kc.pro') || '{}') }; } catch (e) {}
 mem.keys = mem.keys.map((k) => P.read(k)).filter(Boolean);
 function keep() {
@@ -358,18 +358,60 @@ function planSheet(why) {
   const d = $('#plans'), t = plan;
   $$('dialog.pop[open]').forEach((x) => x !== d && x.close());
   d.innerHTML = `${top_('Plastic Money Edge Pro', 'plt')}
-    ${why ? `<p class="note">${why}</p>` : ''}<p style="margin-top:0">${t.kind === 'paid' ? `<b>You have Pro until ${day(t.end)}.</b> Buying again adds time after that date.` : t.kind === 'trial' ? `<b>Your free trial runs until ${day(t.end)}.</b> Nothing is charged when it ends. If you buy now, your plan starts after the trial.` : '<b>Your free trial has ended.</b> Your cards and saved payments are all still here.'}</p>
-    <div class="tiers" role="radiogroup" aria-label="Choose a plan">${P.PLANS.map((p) => `<button role="radio" data-m1="${p.m}" aria-checked="${p.m === pickM}"><span><b>${p.name}</b>${p.m > 1 ? `<small>₹${P.monthly(p)} a month, save ₹${P.saving(p)}</small>` : '<small>Try it for a month</small>'}</span><strong>₹${p.price}</strong></button>`).join('')}</div>
-    <button class="btn full" id="buy"></button><p class="small mute mid" style="padding:8px 0 0">One payment. It does not renew by itself.</p>
+    ${why ? `<p class="note">${why}</p>` : ''}<p style="margin-top:0">${t.kind === 'paid' ? `<b>You have Pro until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? '' : `Buying again adds time after that date.`}` : t.kind === 'trial' ? `<b>Your free trial runs until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? 'After that, autopay takes the first payment.' : 'Nothing is charged unless you choose a plan. If you buy now, your plan starts after the trial.'}` : '<b>Your free trial has ended.</b> Your cards and saved payments are all still here.'}</p>
+    ${mem.auto && mem.auto.on ? autoBox() : `<div class="tiers" role="radiogroup" aria-label="Choose a plan">${P.PLANS.map((p) => `<button role="radio" data-m1="${p.m}" aria-checked="${p.m === pickM}"><span><b>${p.name}</b>${p.m > 1 ? `<small>₹${P.monthly(p)} a month, save ₹${P.saving(p)}</small>` : '<small>Try it for a month</small>'}</span><strong>₹${p.price}</strong></button>`).join('')}</div>
+    <button class="btn full" id="buy"></button><p class="small mid" id="terms" style="padding:10px 0 0"></p>${P.SET.auto && P.once ? '<div class="mid" style="padding:0"><button class="link" id="once">Pay once instead, without autopay</button></div>' : ''}`}
     <ul class="why"><li>${icon('check')}Compare all your cards, not only ${P.FREE}</li><li>${icon('check')}Save payments and see rewards earned and missed</li><li>${icon('check')}Track each card’s monthly limit</li><li>${icon('check')}Find the next card worth getting</li></ul>
     <p class="small mute">Free forever: your best card at every shop, comparing ${P.FREE} cards.</p>
     <div class="field" style="margin-top:18px"><label for="pk">Have a Pro key? Paste it here</label><input id="pk" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PME-…"></div><p class="warn" id="pe" role="alert" hidden></p><button class="btn alt full" id="pu">Turn on Pro</button>`;
-  const show = () => { const p = P.PLANS.find((x) => x.m === pickM); $$('[data-m1]', d).forEach((b) => b.setAttribute('aria-checked', +b.dataset.m1 === pickM)); $('#buy').textContent = `Get ${p.name} for ₹${p.price}`; };
+  const show = () => { const p = P.PLANS.find((x) => x.m === pickM); $$('[data-m1]', d).forEach((b) => b.setAttribute('aria-checked', +b.dataset.m1 === pickM)); if (!$('#buy')) return; const a = P.SET.auto; $('#buy').textContent = a ? `Start autopay, ₹${p.price} ${p.every}` : `Get ${p.name} for ₹${p.price}`; $('#terms').textContent = a ? `₹${p.price} ${t.kind === 'free' ? 'today' : `on ${day(t.next)}`}, then ₹${p.price} ${p.every} until you cancel. Cancel here at any time.` : 'One payment. It does not renew by itself.'; };
   $$('[data-m1]', d).forEach((b) => b.onclick = () => { pickM = +b.dataset.m1; show(); });
-  $('.tiers', d).onkeydown = (e) => { const s = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!s) return; e.preventDefault(); const l = P.PLANS, i = (l.findIndex((x) => x.m === pickM) + s + l.length) % l.length; pickM = l[i].m; show(); $(`[data-m1="${pickM}"]`, d).focus(); };
-  $('#buy').onclick = () => paySheet(P.PLANS.find((x) => x.m === pickM));
+  if ($('.tiers', d)) $('.tiers', d).onkeydown = (e) => { const s = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!s) return; e.preventDefault(); const l = P.PLANS, i = (l.findIndex((x) => x.m === pickM) + s + l.length) % l.length; pickM = l[i].m; show(); $(`[data-m1="${pickM}"]`, d).focus(); };
+  const chosen = () => P.PLANS.find((x) => x.m === pickM);
+  if ($('#buy')) $('#buy').onclick = () => (P.SET.auto ? startAuto(chosen()) : paySheet(chosen()));
+  if ($('#once')) $('#once').onclick = () => paySheet(chosen());
+  if ($('#stop')) $('#stop').onclick = stopAuto;
   $('#pu').onclick = () => useKey($('#pk').value);
   show(); if (d.open) d.scrollTop = 0; else sheet(d);
+}
+// ---- autopay (autopay/worker.js talks to Razorpay) ----
+const ask = async (what, body) => { const r = await fetch(P.SET.auto + what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw Object.assign(new Error(what), { status: r.status }); return r.json(); };
+const autoBox = () => { const a = mem.auto, p = P.PLANS.find((x) => x.m === a.m); return `<div class="note"><b>Autopay is on</b><br>₹${p.price} ${p.every}.${a.next ? ` Next payment: ${day(a.next)}.` : ''}<br><button class="btn alt" id="stop" style="margin-top:12px;background:var(--card)">Cancel autopay</button></div>`; };
+async function took(id, r) {
+  const next = r.next ? new Date(r.next * 1000 + 198e5).toISOString().slice(0, 10) : null;
+  mem.auto = { id, m: r.m, on: r.on, next, seen: today() };
+  const k = r.key && await P.check(r.key); if (k) mem.keys = [...mem.keys.filter((x) => x.id !== k.id), k]; // a renewal replaces the old key
+  keep();
+}
+const script = (u) => new Promise((ok, no) => { if (window.Razorpay) return ok(); const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
+async function startAuto(p) {
+  const b = $('#buy'), was = b.textContent, reset = () => { b.disabled = false; b.textContent = was; }; b.disabled = true; b.textContent = 'Opening payment…';
+  try {
+    const [r] = await Promise.all([ask('/start', { m: p.m, from: plan.next }), script('https://checkout.razorpay.com/v1/checkout.js')]);
+    closeAll(); // Razorpay's window can't sit above a sheet
+    new window.Razorpay({ key: r.key_id, subscription_id: r.id, name: 'Plastic Money Edge', description: `Pro, ₹${p.price} ${p.every}`, theme: { color: '#6a35e8' }, handler: () => finish(r.id, p), modal: { ondismiss: () => { planSheet('Autopay wasn’t started. If your UPI app shows it as approved, wait a minute and open the app again.'); } } }).open();
+    mem.auto = { id: r.id, m: p.m, on: false, next: null, seen: '' }; keep(); // so an approval still counts if this page closes
+  } catch (e) { reset(); toast('Couldn’t open the payment. Check your internet and try again.'); }
+}
+async function finish(id, p) {
+  toast('Checking your payment…');
+  for (const wait of [0, 2000, 4000, 8000]) {
+    await new Promise((ok) => setTimeout(ok, wait));
+    try { const r = await ask('/check', { id }); if (r.on) { await took(id, r); draw(); toast(r.key ? 'Pro is on. Autopay is set.' : `Autopay is set. First payment: ${day(mem.auto.next)}.`); return; } } catch (e) {}
+  }
+  planSheet('Your payment is taking longer than usual. Open the app again in a few minutes and Pro will turn on by itself.');
+}
+async function stopAuto() {
+  const b = $('#stop'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to cancel autopay'; return; }
+  b.disabled = true; b.textContent = 'Cancelling…';
+  try { await took(mem.auto.id, await ask('/cancel', { id: mem.auto.id })); mem.auto = null; keep(); draw(); planSheet(`Autopay is cancelled. No more payments will be taken.${plan.kind === 'paid' ? ' You keep Pro for the days you paid for.' : ''}`); }
+  catch (e) { b.disabled = false; b.dataset.sure = ''; b.textContent = 'Cancel autopay'; toast('Couldn’t cancel. Try again, or cancel it in your UPI app.'); }
+}
+// Once a day, ask whether the autopay is still paid. Without internet, the last key keeps working until it ends.
+async function renew() {
+  const a = mem.auto; if (!P.SET.auto || !a || a.seen === today()) return;
+  try { const r = await ask('/check', { id: a.id }), had = plan.kind; if (r.status === 'created') return; await took(a.id, r); if (!r.on) { mem.auto = null; keep(); } if (!$('dialog.pop[open]')) { if (plan.kind !== had) draw(); else badge(); } }
+  catch (e) { if (e.status === 400) { mem.auto = null; keep(); } }
 }
 function paySheet(p) {
   const d = $('#plans'), G = P.SET, link = G.links[p.m];
@@ -398,5 +440,5 @@ if (P.on && mem.keys.length) Promise.all(mem.keys.map((k) => P.check(k.key))).th
 
 $$('nav button').forEach((b) => b.onclick = () => { sec = ''; go(b.dataset.go); });
 $('#home').onclick = () => go(S.mine.length ? 'pay' : 'start');
-push({ v: view }, true); draw();
+push({ v: view }, true); draw(); renew();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -13,6 +13,7 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html`, or serve the f
 | Card faces | Drawn in `art.js` (`face`). `STYLE` is 'bold' (big name); 'real' is the other look. Our own drawings: don't add banks' card pictures or logos. |
 | `deck.js` | The rolling card deck in the wallet: swipe, arrows, or roll to a card. |
 | `pro.js` | Plans, the 15-day trial and Pro keys. Your UPI ID or payment links go in `SET` at the top. |
+| `autopay/` | Autopay through Razorpay: a small Cloudflare Worker, with set-up steps in its README. Pro keys are then sent automatically. |
 | `keys.html` | For the owner: makes a Pro key after someone pays. Needs the secret key, which is never saved in this folder. |
 | `tools.js` | The three calculators (minimum due, no-cost EMI, yearly fee). |
 | `art.js` | Tile colours, which picture each shop shows, card patterns and icons. No bank, network or shop logos. |
@@ -26,13 +27,15 @@ A new shop goes in `SECTIONS` in `rates.js` (1 online only, 0 in shops only, 2 b
 People can add any card or shop we don't list. Both are saved only in their browser.
 
 ## Plans
-₹100 for 1 month, ₹400 for 6, ₹666 for 12. Plans stay hidden and every feature stays open until `SET` in `pro.js` has a UPI ID (`upi`) or a payment link for every plan (`links`).
+₹100 for 1 month, ₹400 for 6, ₹666 for 12. Plans stay hidden and every feature stays open until `SET` in `pro.js` has an autopay address (`auto`), a UPI ID (`upi`) or a payment link for every plan (`links`).
+
+With autopay, keys are made and renewed automatically. Without it:
 
 1. Someone pays, then sends their payment reference to `contact`.
 2. Check that the money arrived. Open `keys.html`, choose the plan and start date, and send them the key.
 3. For a refund, add the key's 5-letter ID to `blocked`.
 
-There is no server, so this runs on trust: clearing the browser restarts the trial, and a shared key works on more than one phone. Block a key that leaks. Losing the secret key means making a new pair, and then old keys stop working.
+There are no accounts, so this runs on trust: clearing the browser restarts the trial, and a shared key works on more than one phone. Block a key that leaks. Losing the secret key means making a new pair, and then old keys stop working.
 
 ## Before launch
 - Cards marked `seen: 'search'` (HDFC, AU, HSBC, Standard Chartered, YES, BOBCARD, Federal): we couldn't open the bank's page. Open each one, confirm the rates, then change them to `seen: 'page'`.

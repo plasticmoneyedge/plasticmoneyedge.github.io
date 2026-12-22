@@ -138,6 +138,27 @@ Object.assign(T, {
     assert.deepEqual([ok.m, ok.start, ok.end], [6, '2026-12-22', '2027-06-21']);
     assert.equal(await P.check(key.replace('20270621', '20290621'), pub), null); assert.equal(await P.check(key), null); assert.equal(await P.check('PME-hello', pub), null);
   },
+  async 'autopay helper: start, check, renew, cancel'() {
+    const W = await import('./autopay/worker.js'), P = require('./pro.js'), s = globalThis.crypto.subtle, b = (x) => Buffer.from(x).toString('base64url');
+    const a = await s.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']), pub = b(await s.exportKey('raw', a.publicKey)), SITE = 'https://site.test';
+    const env = { RZP_ID: 'rzp', RZP_SECRET: 's', PRO_SECRET: b(await s.exportKey('pkcs8', a.privateKey)), PLAN_1: 'plan_1', PLAN_6: 'plan_6', PLAN_12: 'plan_12', SITE }, now = Date.parse('2026-12-22T12:00+05:30') / 1000, at = (d) => Date.parse(d + 'T06:00+05:30') / 1000;
+    let sub, sent; const real = globalThis.fetch; globalThis.fetch = async (u, o) => { sent = o.body && JSON.parse(o.body); if (/cancel$/.test(u)) sub = { ...sub, status: 'cancelled' }; return new Response(JSON.stringify(sub), { status: sub ? 200 : 400 }); };
+    const ask = async (p, d, t = now, origin = SITE) => { const r = await W.handle(new Request('https://w.test' + p, { method: 'POST', headers: { origin }, body: JSON.stringify(d) }), env, t); return { code: r.status, ...(await r.json()) }; };
+    try {
+      sub = { id: 'sub_ABCDEFGH12', plan_id: 'plan_1', status: 'created', created_at: now };
+      assert.equal((await ask('/start', { m: 1 }, now, 'https://evil.test')).code, 403); assert.equal((await ask('/start', { m: 2 })).code, 400);
+      assert.equal((await ask('/start', { m: 1, from: '2027-01-06' })).id, sub.id); assert.deepEqual([sent.plan_id, sent.start_at], ['plan_1', at('2027-01-06')]);
+      await ask('/start', { m: 1, from: '2026-12-22' }); assert.equal(sent.start_at, undefined); // no trial left: pay now
+      const id = sub.id; let r = await ask('/check', { id }); assert.deepEqual([r.on, r.key], [false, null]); // opened, never paid
+      sub = { ...sub, status: 'authenticated', start_at: at('2027-01-06') }; r = await ask('/check', { id }); assert.deepEqual([r.on, r.key], [true, null]); // the trial covers these days
+      sub = { ...sub, status: 'active', current_start: at('2027-01-06'), current_end: at('2027-02-06') }; r = await ask('/check', { id }, at('2027-01-10'));
+      let k = await P.check(r.key, pub); assert.deepEqual([k.m, k.end], [1, '2027-02-09']); const one = k.id;
+      sub.current_end = at('2027-03-06'); k = await P.check((await ask('/check', { id }, at('2027-02-10'))).key, pub); assert.deepEqual([k.id, k.end], [one, '2027-03-09']); // renewed
+      r = await ask('/cancel', { id }, at('2027-02-10')); k = await P.check(r.key, pub); assert.deepEqual([r.on, r.status, k.end], [false, 'cancelled', '2027-03-06']); // keeps the paid days
+      assert.equal((await ask('/check', { id }, at('2027-03-07'))).key, null);
+      sub = { ...sub, plan_id: 'someone_else' }; assert.equal((await ask('/cancel', { id })).code, 400); assert.equal((await ask('/check', { id: '../payments' })).code, 400);
+    } finally { globalThis.fetch = real; }
+  },
 });
 function fresh(set) { const f = require.resolve('./pro.js'), old = require.cache[f]; delete require.cache[f]; globalThis.KC_SELL = set; const P = require('./pro.js'); delete globalThis.KC_SELL; require.cache[f] = old; return P; }
 (async () => {

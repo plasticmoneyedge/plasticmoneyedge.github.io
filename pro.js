@@ -1,7 +1,8 @@
 // Plans, the free trial and Pro keys. Everything here is public: never put the secret key in this folder.
 (function (root) {
   const SET = Object.assign({
-    // Plans stay hidden, and every feature stays open, until there is a way to pay: fill in upi, or a payment link for every plan.
+    // Plans stay hidden, and every feature stays open, until there is a way to pay: fill in auto, upi, or a payment link for every plan.
+    auto: '',       // autopay: the address of autopay/worker.js, for example https://pme-autopay.name.workers.dev
     upi: '',        // your UPI ID, for example name@bank
     payee: 'Plastic Money Edge',
     links: {},      // or payment page links: { 1: 'https://…', 6: 'https://…', 12: 'https://…' }
@@ -9,8 +10,8 @@
     blocked: [],    // IDs of keys to switch off, for example after a refund: ['K3X9Q']
     pub: 'BP2bM8I_uDppm6bkI1kCbq-y3tvKiHwEOniqtmgUVrRzqjZEszE0aHTeJLLFJz6HlejdsqeDUBXqEFlbdwCSbY4', // checks keys. Its secret half makes them, in keys.html
   }, root.KC_SELL);
-  const TRIAL = 15, FREE = 3, PLANS = [{ m: 1, name: '1 month', price: 100 }, { m: 6, name: '6 months', price: 400 }, { m: 12, name: '12 months', price: 666 }];
-  const on = !!(SET.upi || PLANS.every((p) => SET.links[p.m]));
+  const TRIAL = 15, FREE = 3, PLANS = [{ m: 1, name: '1 month', price: 100, every: 'every month' }, { m: 6, name: '6 months', price: 400, every: 'every 6 months' }, { m: 12, name: '12 months', price: 666, every: 'every year' }];
+  const once = !!(SET.upi || PLANS.every((p) => SET.links[p.m])), on = !!SET.auto || once;
   const saving = (p) => PLANS[0].price * p.m - p.price, monthly = (p) => Math.round(p.price / p.m);
 
   // Dates are plain YYYY-MM-DD text
@@ -51,6 +52,6 @@
     if (end >= now) return { pro: true, kind: 'trial', end, left: gap(now, end) + 1, next: add(end, 1) };
     return { pro: false, kind: 'free', next: now };
   }
-  root.KC_PRO = { SET, TRIAL, FREE, PLANS, on, saving, monthly, add, last, read, check, make, state };
+  root.KC_PRO = { SET, TRIAL, FREE, PLANS, on, once, saving, monthly, add, last, read, check, make, state };
   if (typeof module !== 'undefined') module.exports = root.KC_PRO;
 })(typeof window !== 'undefined' ? window : globalThis);
