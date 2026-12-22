@@ -20,6 +20,7 @@
 <body class="home">
 <header><div class="wrap"><a class="logo" href="#top" aria-label="Plastic Money Edge, top of page"><img src="icons/logo.svg" alt="" width="42" height="42"><span>Plastic Money<i>Edge</i></span></a><a class="btn go" href="app.html">Open the app</a></div></header>
 <main id="top">
+<div class="pane p-hero">
 <form class="wrap seekbar" action="app.html" role="search"><label for="hq">Search your card</label><div class="find" id="hfind"><input id="hq" name="q" type="search" placeholder="Doctor, Ashva, Kiwi, Adani…" autocomplete="off" enterkeyhint="search" maxlength="60"></div><ul id="hits" class="rows" aria-label="Cards found" hidden></ul></form>
 <section class="wrap first">
   <div>
@@ -31,8 +32,9 @@
   <div class="show" id="show"></div>
 </section>
 <section class="run" aria-label="Some of the shops we cover"><p id="count"></p><div class="belt" id="belt"></div></section>
+</div>
 
-<section class="wrap try" id="try">
+<div class="pane p-try" id="try"><section class="wrap try">
   <div class="steps">
     <h2>Try it right here</h2>
     <p class="mute">This is the real app. We’ve picked three cards as an example, so tap to choose yours.</p>
@@ -41,30 +43,30 @@
     <h3><label for="amt">How much?</label><output id="amtv" for="amt"></output></h3><input type="range" id="amt" min="100" max="10000" step="100" value="1200">
   </div>
   <div class="phone"><div id="ans" aria-live="polite"></div></div>
-</section>
+</section></div>
 
-<section class="wrap"><div class="year">
+<div class="pane p-year"><section class="wrap"><div class="year">
   <div><h2>One card for everything? See what you miss.</h2>
     <p>Based on the cards you picked above, and a usual mix of shopping, food, groceries and bills.</p>
     <label for="mon">I spend each month <output id="monv" for="mon"></output></label><input type="range" id="mon" min="5000" max="100000" step="5000" value="30000"></div>
   <div class="gap" id="gap" aria-live="polite"></div>
-</div></section>
+</div></section></div>
 
-<section class="wrap how"><h2>Three taps, then pay</h2><ol>
+<div class="pane p-how"><section class="wrap how"><h2>Three taps, then pay</h2><ol>
   <li><div class="art" id="h1"></div><b>Add your cards by name</b><span>“SBI Cashback”, “Millennia”. Never a number, CVV or bank login.</span></li>
   <li><div class="art" id="h2"></div><b>Tap the shop</b><span>Online or in a shop, it knows the difference. Rates often change between the two.</span></li>
   <li><div class="art" id="h3"></div><b>Use the card you see</b><span>You see the reward in rupees, the monthly limit left and your next best card.</span></li>
-</ol></section>
+</ol></section></div>
 
-<section class="wrap tools" id="tools"><h2>Free card calculators</h2><p class="mute">For the things banks print in small letters.</p>
+<div class="pane p-tools" id="tools"><section class="wrap tools"><h2>Free card calculators</h2><p class="mute">For the things banks print in small letters.</p>
   <details open><summary><span id="t1"></span><b>What if I pay only the minimum due?</b></summary><div class="calc" id="c-min"></div></details>
   <details><summary><span id="t2"></span><b>What does a no-cost EMI really cost?</b></summary><div class="calc" id="c-emi"></div></details>
   <details><summary><span id="t3"></span><b>Is my yearly fee worth it?</b></summary><div class="calc" id="c-fee"></div></details>
-</section>
+</section></div>
 
-<section class="wrap price" id="plans" hidden></section>
+<div class="pane p-price" hidden><section class="wrap price" id="plans" hidden></section></div>
 
-<section class="wrap faq"><div><h2>Fair questions</h2><div id="fq"></div></div><div>
+<div class="pane p-faq"><section class="wrap faq"><div><h2>Fair questions</h2><div id="fq"></div></div><div>
   <details><summary>Is it safe to add my cards?</summary><p>You only pick card names from a list. There is nowhere to type a card number, expiry date or CVV. Your list stays in your own browser and is never sent to us.</p></details>
   <details><summary>Where do the reward rates come from?</summary><p>From each bank’s own website and terms. Where a bank’s page can’t be read directly, the card shows a note asking you to confirm. When two figures were possible, we used the lower one. Last checked <span id="checked"></span>.</p></details>
   <details><summary>My card isn’t in the list. What now?</summary><p>Add it yourself: type its name, its reward rate online and in shops, and any monthly limit. It then competes with your other cards like the rest.</p></details>
@@ -72,11 +74,11 @@
   <details><summary>Does it count monthly limits?</summary><p>Yes. Save a payment after you make it, and the app knows how much of each card’s limit is left. When a limit is used up, the app picks another card.</p></details>
   <details><summary>Do you earn money if I apply for a card?</summary><p>No. There are no apply links, no ads and no paid placements.</p></details>
   <details><summary>How do I get it on my phone’s Home screen?</summary><p>Open the app in your phone’s browser, open the browser menu and choose “Add to Home screen”. After that it opens like any other app, even without internet.</p></details>
-</div></section>
+</div></section></div>
 
-<section class="wrap follow"><h2>Come say hello</h2><p class="mute">We’re The_plasticmoney_edge on YouTube and Instagram.</p><div class="cta"><a class="btn" href="https://www.youtube.com/@The_plasticmoney_edge" target="_blank" rel="noopener">Watch on YouTube</a><a class="btn alt" href="https://www.instagram.com/the_plasticmoney_edge/" target="_blank" rel="noopener">Follow on Instagram</a></div></section>
+<div class="pane p-follow"><section class="wrap follow"><h2>Come say hello</h2><p class="mute">We’re The_plasticmoney_edge on YouTube and Instagram.</p><div class="cta"><a class="btn" href="https://www.youtube.com/@The_plasticmoney_edge" target="_blank" rel="noopener">Watch on YouTube</a><a class="btn alt" href="https://www.instagram.com/the_plasticmoney_edge/" target="_blank" rel="noopener">Follow on Instagram</a></div></section></div>
 
-<section class="wrap"><div class="last"><div><h2>Your next payment is coming. Konsa card?</h2><a class="btn sun" href="app.html">Pick my cards</a></div><div id="bye"></div></div></section>
+<div class="pane p-last"><section class="wrap"><div class="last"><div><h2>Your next payment is coming. Konsa card?</h2><a class="btn sun" href="app.html">Pick my cards</a></div><div id="bye"></div></div></section></div>
 </main>
 <div class="wrap"><footer>
   <p>Rewards, cashback and points depend on the shop’s merchant code (MCC) and your bank’s terms, so what we show is an estimate. Your bank decides the final reward. This is not a recommendation to buy or sell anything.</p>

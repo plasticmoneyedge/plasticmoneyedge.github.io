@@ -5,10 +5,10 @@ body.home{padding-bottom:0;overflow-x:clip}
 .home a.logo{color:var(--ink);text-decoration:none}
 .home a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--on);font-weight:700;text-align:center}.home a.btn.alt{color:var(--ink)}
 .btn.go{min-height:44px;padding:6px 16px;font-size:16px;border-radius:14px}
-.home section{margin-bottom:84px}.home h2{font-size:clamp(31px,8.2vw,50px);line-height:1;margin:0 0 12px}.home section>.mute,.steps>.mute{font-size:18px}
+.home section{margin-bottom:0}.home h2{font-size:clamp(31px,8.2vw,50px);line-height:1;margin:0 0 12px}.home section>.mute,.steps>.mute{font-size:18px}
 
 .seekbar{padding-top:14px}.seekbar label{display:block;font-weight:600;margin-bottom:6px}#hits a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:14px;width:100%}
-.first{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;padding-top:22px;align-items:center}.home .first{margin-bottom:40px}
+.first{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;padding-top:22px;align-items:center}.home .first{margin-bottom:34px}
 .home h1{font-size:clamp(38px,12.4vw,76px);line-height:.92}.home h1 span{display:block}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 20px}
 .facts{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0;padding:0;font-weight:600;color:var(--mute)}
@@ -62,7 +62,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .home .last h2{margin-bottom:20px}.home .btn.sun{background:var(--win);color:var(--winInk);box-shadow:0 5px 0 #b97a12}#bye{background:none;position:relative;height:210px}#bye .who{width:186px;margin:0 auto}
 @media(min-width:620px){.how ol{grid-template-columns:repeat(3,1fr);gap:24px}.show .stage.tall{height:430px}}
 @media(min-width:900px){
-  .home section{margin-bottom:130px}.first{grid-template-columns:1.1fr .9fr;gap:56px;padding-top:44px}
+  .first{grid-template-columns:1.1fr .9fr;gap:56px;padding-top:44px}
   .try{grid-template-columns:minmax(0,1fr) 400px;gap:70px;align-items:center}.slide{flex-wrap:wrap;margin:0;padding:6px;gap:14px}#have button{width:128px}#have .face b{font-size:14px}
   .year{grid-template-columns:1fr 1fr;gap:56px;padding:52px;align-items:center}.gap{padding:28px;grid-template-columns:150px 1fr}.gap .who{width:140px}
   .calc{grid-template-columns:1fr 1fr;gap:44px}.faq{grid-template-columns:.8fr 1.2fr;gap:60px}#fq{display:block}#fq .who{width:200px;margin-top:20px}
@@ -75,3 +75,26 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .price h3{margin:0 0 6px;font-size:24px}.price strong{font-size:44px;line-height:1;font-weight:800}.price ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.price dl{margin:20px 0 0}.price dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #ffffff4d}.price dt{font-weight:700;font-size:19px;line-height:1.2}.price dt small{display:block;font-weight:400;font-size:15px}.price dd{margin:0;font-weight:800;font-size:30px;line-height:1}
 @media(min-width:760px){.price .cols{grid-template-columns:.8fr 1.2fr;align-items:start}.price .cols>div{padding:32px}}
 .price .btn+.small{margin-top:16px}
+
+/* sections as big cards. With .stack each one stops, and the next slides over it */
+.pane{position:relative;background:var(--pb,var(--bg));padding:64px 0 96px;border-radius:34px 34px 0 0;margin-top:-34px;isolation:isolate}
+.pane.p-hero{padding:0 0 60px;margin-top:0;border-radius:0}.pane[hidden]{display:none}.pane:last-child{padding-bottom:0}
+.pane+.pane,.mark+.pane{box-shadow:0 -14px 34px -16px #14043f59}.pane.p-hero{box-shadow:none}
+.mark{display:block;height:0}
+.stack .pane{position:sticky;top:min(64px,calc(100svh - var(--h,0px)));will-change:transform}
+.stack .p-hero{min-height:calc(100svh - 64px)}.stack .p-hero+.mark{height:46svh}
+.stack .pane::after{content:"";position:absolute;inset:0;z-index:9;border-radius:inherit;background:#12062e;opacity:var(--dim,0);pointer-events:none}
+.stack main{background:var(--bg)}.stack>main+.wrap{position:relative}
+.p-try,.p-faq{--pb:var(--card)}.p-year{--pb:var(--win)}.p-follow{--pb:var(--soft)}
+.p-how,.p-last{--pb:linear-gradient(155deg,var(--hide1),var(--hide2));color:#fff}.p-how .how li span{color:#ffffffd9}.p-how .art{background:var(--card)}
+.p-how #h3{background:radial-gradient(70% 80% at 50% 40%,#ffe9ad,#0000),var(--win)}
+.p-price{--pb:var(--bg)}
+.p-year .year{background:none;border-radius:0;padding:0}.p-last .last{background:none;border-radius:0;padding:0}
+.p-try .phone{background:var(--bg)}
+.wait{opacity:0}
+/* the pile of cards at the top */
+.show .stage.pile{height:430px}.stage.pile .who{width:150px;right:5%;top:12px}.stage.pile .say{top:26px;font-size:22px;max-width:52%;font-variant-numeric:tabular-nums}
+.stage.pile .b0{left:8%;bottom:auto;top:98px}.stage.pile .b1{right:5%;top:158px}
+.fan{position:absolute;left:50%;bottom:72px;width:118px;margin-left:-59px;aspect-ratio:.64;z-index:2}.fan .face{position:absolute;inset:0;transform-origin:50% 100%;border-radius:14px;box-shadow:0 12px 20px -10px #000000a6;will-change:transform}
+@media(min-width:900px){.pane{padding:96px 0 120px}.pane.p-hero{padding-bottom:64px}.p-last .last{padding:0}}
+.home .p-follow .btn.alt{background:var(--card)}

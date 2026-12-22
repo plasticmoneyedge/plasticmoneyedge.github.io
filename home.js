@@ -24,15 +24,29 @@ const LINES = [
   ['zepto', 1200, 'Doodh, bread, cashback.'], ['swiggy', 600, 'Biryani bhi, bachat bhi.'], ['myntra', 2000, 'New kurta. Right card.'],
   ['billgpay', 3000, 'Bijli bill se bhi kamai.'], ['amazon', 2500, 'Cart ready. Card ready.'],
 ];
-const CREW = ['sbi-cashback', 'hdfc-millennia', 'axis-ace', 'axis-flipkart', 'hdfc-swiggy', 'icici-amazon'].map(card);
-let turn = 0;
-function hero() {
-  const [id, amt, line] = LINES[turn % LINES.length], p = at(id), b = KC.rank(CREW, p, amt, {})[0];
-  $('#show').innerHTML = `${stage(['hi', 'love', 'happy'][turn % 3], `${inr(b.value)} back!`, b.card, 'tall')}<div class="wish">${tileOf(p)}<div><b>${line}</b><span>${inr(amt)} at ${esc(p.name)}: ${esc(full(b.card))}</span></div></div>`;
-  if (turn) $$('#show .who').forEach((e) => { e.style.animation = 'none'; });
+const CREW = ['icici-amazon', 'axis-flipkart', 'sbi-cashback', 'hdfc-swiggy', 'axis-ace'].map(card);
+$('#show').innerHTML = `<div class="stage pile">${pic('coin', 'bit b0')}${pic('sparkles', 'bit b1')}<div id="mood"></div><div class="say" id="says"></div><div class="fan stand">${CREW.map((c) => face(c)).join('')}</div></div><div class="wish" id="wish"></div>`;
+let turn = 0, best = 0, fanned = 0;
+const fans = $$('#show .fan .face'), mix = (a, b, k) => a + (b - a) * k, part = (k, a, b) => Math.min(1, Math.max(0, (k - a) / (b - a)));
+// k goes from 0, a pile, to 1: the cards are spread and the best one has come to the front
+function fan(k) {
+  const room = Math.min(1, ($('#show').offsetWidth || 440) / 440), open = part(k, 0, 0.62), won = part(k, 0.55, 0.95), big = won * won * (3 - 2 * won);
+  fans.forEach((e, i) => {
+    const o = i - 2, x = mix(o * 5, o * 38 * room, open), y = mix(Math.abs(o) * 2, o * o * 7, open), r = mix(o * 3, o * 11 * room, open), top = i === best;
+    e.style.transform = top ? `translate(${mix(x, 0, big)}px,${mix(y, -20, big)}px) rotate(${mix(r, -3, big)}deg) scale(${mix(1, 1.2, big)})` : `translate(${mix(x, x * 1.12, big)}px,${mix(y, y + 10, big)}px) rotate(${r}deg)`;
+    e.style.zIndex = top && won > 0.12 ? 9 : 5 - Math.abs(o);
+  });
+  if ((k > 0.75) !== fanned) { fanned = k > 0.75; tell(); }
 }
-hero();
-if (!calm.matches) setInterval(() => { if (!document.hidden && scrollY < 700) { turn++; hero(); } }, 4200);
+// Until the cards open, the smiley only asks. Then it shows the answer, worked out by the same engine as the app
+function tell() {
+  const [id, amt, line] = LINES[turn % LINES.length], p = at(id), b = KC.rank(CREW, p, amt, {})[0]; best = CREW.indexOf(b.card);
+  $('#mood').innerHTML = buddy(fanned ? 'love' : 'hi'); $('#says').textContent = fanned ? `${inr(b.value)} back!` : 'Which one?';
+  if (fanned) KC_MOVE.count($('#says'), 0, b.value, (n) => `${inr(n)} back!`, 600);
+  $('#wish').innerHTML = `${tileOf(p)}<div><b>${line}</b><span>${inr(amt)} at ${esc(p.name)}${fanned ? ': ' + esc(full(b.card)) : ''}</span></div>`;
+}
+tell(); fan(calm.matches ? 1 : 0);
+if (!calm.matches) setInterval(() => { if (!document.hidden && scrollY < 60) { turn++; tell(); fan(0); } }, 4200);
 
 // ---- moving belt of shops ----
 const BELT = ['amazon', 'swiggy', 'zepto', 'flipkart', 'uber', 'myntra', 'blinkit', 'iocl', 'makemytrip', 'zomato', 'bookmyshow', 'nykaa', 'bigbasket', 'irctc', 'tanishq', 'croma'].map((i) => PLACES.find((p) => p.id === i)).filter(Boolean);
@@ -72,12 +86,13 @@ function answer() {
 
 // ---- a year with one card against the best card each time ----
 const MIX = [['amazon', 18], ['flipkart', 8], ['online', 10], ['blinkit', 16], ['swiggy', 10], ['restaurant', 8], ['supermarket', 10], ['shop', 12], ['billgpay', 8]];
-function year() {
+function year(again) {
+  if (again === true) lastGap = 0;
   const m = +$('#mon').value; $('#monv').textContent = inr(m); fill($('#mon'));
   const cs = [...have].map(card), sp = MIX.map(([id, s]) => [at(id), m * s / 100]), box = $('#gap');
   if (cs.length < 2) { box.innerHTML = `${buddy('sly')}<p>Pick two or more cards above, and I’ll compare.</p>`; return; }
   const get = (l) => KC.year(l, sp, { opts: ctx.opts }).rewards, ones = cs.map((c) => [c, get([c])]).sort((a, b) => b[1] - a[1]), best = Math.max(get(cs), ones[0][1]), gap = best - ones[0][1];
-  const wide = $$('dl i', box).map((e) => getComputedStyle(e).width);
+  const wide = again === true ? [] : $$('dl i', box).map((e) => getComputedStyle(e).width);
   box.innerHTML = `${buddy(gap >= 500 ? 'shock' : 'happy')}<div><p>${gap >= 1 ? 'You could miss' : 'You miss nothing'}</p><strong>${inr(gap)}</strong><p>a year by using only ${esc(full(ones[0][0]))}</p></div>
     <dl><div><dt>Only that card</dt><dd>${inr(ones[0][1])}</dd><i style="width:${best ? ones[0][1] / best * 100 : 0}%"></i></div><div><dt>Best card each time</dt><dd>${inr(best)}</dd><i class="full" style="width:100%"></i></div></dl>`;
   KC_MOVE.bars($$('dl i', box), wide); KC_MOVE.count($('strong', box), lastGap, gap, inr, 350); lastGap = gap;
@@ -120,7 +135,7 @@ calc('fee', [['f', 'Yearly fee (₹)', 999], ['a', 'This card’s average reward
 
 // Plans show only when there is a way to pay (see pro.js)
 if (KC_PRO.on) {
-  const P = KC_PRO; if (P.lock) { document.querySelector('#nolog').remove(); document.querySelector('#cost').textContent = `${P.TRIAL} days free`; } else if (P.login) document.querySelector('#nolog').textContent = 'No login to start'; const el = document.querySelector('#plans'); el.hidden = false;
+  const P = KC_PRO; if (P.lock) { document.querySelector('#nolog').remove(); document.querySelector('#cost').textContent = `${P.TRIAL} days free`; } else if (P.login) document.querySelector('#nolog').textContent = 'No login to start'; const el = document.querySelector('#plans'); el.hidden = el.parentNode.hidden = false;
   el.innerHTML = `<h2>Start with ${P.TRIAL} days of Pro, free</h2><p class="mute">${P.login ? 'Sign in with Google to start. ' : ''}No payment details needed. ${P.lock ? 'When the trial ends, choose a plan to keep using the app. Nothing is charged by itself.' : 'When the trial ends, you keep the free plan unless you choose to buy.'}</p>
     <div class="cols"><div class="free">${P.lock ? `<h3>First ${P.TRIAL} days</h3><strong>₹0</strong><ul><li>Everything in Pro</li><li>One trial for each person and phone</li><li>The calculators on this page are always free</li></ul>` : `<h3>Free forever</h3><strong>₹0</strong><ul><li>Your best card at every shop</li><li>Compares ${P.FREE} cards</li><li>All three calculators</li></ul>`}</div>
     <div class="pro"><h3>Pro</h3><ul><li>${P.lock ? 'The best of all your cards at every shop' : 'Compares all your cards'}</li><li>Adds up rewards earned and missed</li><li>Tracks each card’s monthly limit</li><li>Finds the next card worth getting</li></ul>
@@ -129,3 +144,57 @@ if (KC_PRO.on) {
 }
 answer(); year();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+
+// ---- sections stack like cards ----
+// Each section stops when its end is on screen, and the next one slides over it. A small mark before each keeps its true place
+(() => {
+  if (!KC_MOVE.on()) return;
+  const panes = $$('.pane').filter((p) => !p.hidden), marks = panes.map((p) => { const m = document.createElement('i'); m.className = 'mark'; p.before(m); return m; });
+  document.body.classList.add('stack');
+  const HEAD = 64, LAP = 34; let size = [], tall = 0, asked = false;
+  const measure = () => {
+    tall = innerHeight; size = panes.map((p) => p.offsetHeight);
+    panes.forEach((p, i) => p.style.setProperty('--h', size[i] + 'px')); ask();
+  };
+  function paint() {
+    asked = false; const at = marks.map((m) => m.getBoundingClientRect().bottom - LAP), rest = panes.map((p, i) => Math.min(HEAD, tall - size[i]));
+    panes.forEach((p, i) => {
+      if (i === panes.length - 1) return;
+      const end = rest[i] + size[i], next = Math.max(at[i + 1], rest[i + 1]), k = part(end - LAP - next, 0, Math.min(size[i], tall - HEAD) - LAP), low = Math.max(HEAD, rest[i]) - rest[i];
+      p.style.transform = k > 0 ? `scale(${(1 - k * 0.07).toFixed(4)})` : ''; p.style.transformOrigin = `50% ${low}px`; p.style.setProperty('--dim', (k * 0.42).toFixed(3));
+    });
+    const from = Math.max(0, size[0] - tall + HEAD) * 0.4, to = Math.max(0, size[0] - tall + HEAD) + tall * 0.3; fan(part(scrollY, from, to));
+  }
+  const ask = () => { if (!asked) { asked = true; requestAnimationFrame(paint); } };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', measure);
+  const w = new ResizeObserver(measure); panes.forEach((p) => w.observe(p)); measure();
+  // With the keyboard, a link inside a covered section brings that section back
+  let tab = false; addEventListener('keydown', (e) => { tab = e.key === 'Tab'; }, true); addEventListener('pointerdown', () => { tab = false; }, true);
+  document.addEventListener('focusin', (e) => {
+    const t = e.target, i = panes.findIndex((p) => p.contains(t)); if (!tab || i < 0) return;
+    const look = () => {
+      if (!tab || document.activeElement !== t) return; const r = t.getBoundingClientRect(), top = panes[i].getBoundingClientRect().top;
+      const over = i === panes.length - 1 ? tall : Math.max(marks[i + 1].getBoundingClientRect().bottom - LAP, Math.min(HEAD, tall - size[i + 1]));
+      if (r.bottom > Math.min(over, tall) || r.top < HEAD) {
+        const place = scrollY + marks[i].getBoundingClientRect().bottom - (i ? LAP : 0); // never past the point where the next section starts to cover this one
+        scrollTo({ top: Math.max(0, Math.min(place + r.top - top - tall * 0.35, place - Math.min(HEAD, tall - size[i]))), behavior: 'instant' });
+      }
+    };
+    requestAnimationFrame(look); setTimeout(look, 500); // the browser may still be scrolling by itself at first
+  });
+})();
+
+// ---- pictures pop in and amounts count up when they reach the screen ----
+(() => {
+  if (!KC_MOVE.on() || !('IntersectionObserver' in window)) return;
+  const pops = [...$$('.art'), ...$$('.home .tools summary span'), $('#fq'), $('#bye')];
+  const see = new IntersectionObserver((l) => l.forEach((x) => {
+    if (!x.isIntersecting) return; see.unobserve(x.target); const e = x.target;
+    if (e.id === 'gap') { year(true); return; } if (e.id === 'ans') { KC_MOVE.count($('.back', e), 0, lastBack, inr, 900); KC_MOVE.hop($('.who', e)); return; }
+    if (e.id === 'count') { KC_MOVE.count(e, 0, CARDS.length, (n) => e.dataset.all.replace(/^\d+/, n), 1000); return; }
+    e.classList.remove('wait'); e.animate([{ opacity: 0, transform: 'translateY(46px) scale(.8)' }, { opacity: 1, transform: 'translateY(-7px) scale(1.03)', offset: 0.65 }, { opacity: 1, transform: 'none' }], { duration: 620, delay: Math.max(0, $$('.art').indexOf(e)) * (innerWidth > 619 ? 110 : 0), easing: 'ease-out', fill: 'backwards' });
+  }), { threshold: 0.18 });
+  pops.forEach((e) => { e.classList.add('wait'); see.observe(e); });
+  $('#count').dataset.all = $('#count').textContent; [$('#gap'), $('#ans'), $('#count')].forEach((e) => see.observe(e));
+})();
