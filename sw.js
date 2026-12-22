@@ -1,5 +1,6 @@
 // Opens without a connection. Files load fresh when online so rate changes arrive at once.
-const CACHE = 'kc-v3', SHELL = ['./', 'index.html', 'style.css', 'rates.js', 'engine.js', 'art.js', 'app.js', 'fonts/anek.woff2', 'fonts/anek-rupee.woff2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+importScripts('art.js'); // for the list of pictures
+const CACHE = 'kc-v4', SHELL = ['./', 'index.html', 'style.css', 'rates.js', 'engine.js', 'art.js', 'app.js', 'fonts/anek.woff2', 'fonts/anek-rupee.woff2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...KC_ART.FILES.map((n) => `pics/${n}.webp`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 // Only our own old caches: other apps can share this address
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('kc-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

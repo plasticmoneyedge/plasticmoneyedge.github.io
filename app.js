@@ -1,4 +1,4 @@
-const { CARDS, SECTIONS, PLACES, CATS, CHECKED } = KC_DATA, { icon, sign, SEC, CAT, pattern } = KC_ART, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
+const { CARDS, SECTIONS, PLACES, CATS, CHECKED } = KC_DATA, { icon, pic, tile, shows, SEC, CATPIC, pattern } = KC_ART, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 document.body.insertAdjacentHTML('afterbegin', KC_ART.DEFS);
 $('#checked').textContent = CHECKED;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -23,15 +23,16 @@ function toast(t) { const e = toastBox; (($('dialog.pop[open]')) || document.bod
 
 // ---- drawings ----
 const bg = (c) => `--a:${c.col[0]};--b:${c.col[1]}`;
-const face = (c, mini, cls = '', style = '') => `<div class="face${mini ? ' mini' : ''} ${cls}" style="${bg(c)};${style}" ${mini ? 'aria-hidden="true"' : ''}><svg class="pt"><use href="#pt${pattern(c.id)}"/></svg>${mini ? '' : `<small>${esc(c.bank)}</small><b>${esc(c.name)}</b><svg class="chip" viewBox="0 0 44 34" aria-hidden="true"><use href="#chip"/></svg><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><use href="#tap"/></svg>`}</div>`;
-// The wallet: two cards tucked in, the best one pulled up, and the answer on the pocket
-const pocket = (up, back, inside) => `<div class="pocket"><div class="in">${back.slice(0, 2).map((c, i) => `<div aria-hidden="true">${face(c, 0, `bk bk${i + 1}`)}</div>`).join('')}${up ? face(up, 0, 'up') : ''}</div><div class="hide">${inside}</div></div>`;
+const face = (c, mini, cls = '', style = '') => `<div class="face${mini ? ' mini' : ''} ${cls}" style="${bg(c)};${style}" ${mini ? 'aria-hidden="true"' : ''}><svg class="pt"><use href="#pt${pattern(c.id)}"/></svg><i class="sh"></i>${mini ? '' : `<small>${esc(c.bank)}</small><b>${esc(c.name)}</b><svg class="chip" viewBox="0 0 44 34" aria-hidden="true"><use href="#chip"/></svg><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><use href="#tap"/></svg>`}</div>`;
+// The cat holds up the best card. Its mood follows the reward.
+const cat = (mood, c = '') => pic('cat_' + mood, 'cat ' + c);
+const stage = (mood, say, c, cls = '', bits = ['coin', 'sparkles', 'coin']) => `<div class="stage ${cls}">${bits.map((b, i) => pic(b, 'bit b' + i)).join('')}${cat(mood)}${c ? face(c, 0, 'up') : ''}<div class="say">${say}</div></div>`;
 const full = (c) => c.bank + ' ' + c.name;
 const ranked = (p, a) => KC.rank(S.mine.map(card), p, a, { opts: S.opts, log: S.log });
 
 // ---- moving around ----
-const TABS = [['pay', 'pay', 'Pay'], ['cards', 'wallet', 'Wallet'], ['find', 'find', 'Next card'], ['saved', 'rupee', 'Rewards']];
-$('#nav div').innerHTML = TABS.map(([v, i, n]) => `<button data-go="${v}">${icon(i)}${n}</button>`).join('');
+const TABS = [['pay', 'store', 'Pay'], ['cards', 'purse', 'Wallet'], ['find', 'search', 'Next card'], ['saved', 'coin', 'Rewards']];
+$('#nav div').innerHTML = TABS.map(([v, i, n]) => `<button data-go="${v}"><span>${pic(i)}</span>${n}</button>`).join('');
 const push = (st, replace) => { try { history[replace ? 'replaceState' : 'pushState'](st, ''); } catch (e) {} };
 function go(v, back) {
   closeAll(); view = v; if (!back) push({ v }); draw(); scrollTo(0, 0); app.focus({ preventScroll: true });
@@ -59,8 +60,8 @@ function draw() {
 // ---- choose cards ----
 function drawPick() {
   const first = view === 'start', demo = ['sbi-cashback', 'hdfc-millennia', 'axis-ace'].map((id) => CARDS.find((c) => c.id === id)), ex = KC.rank(demo, at('zepto', true), 1200, {})[0];
-  app.innerHTML = `${first ? `<section class="hero"><div><h1>Which card should you pay with?</h1><p class="lead">Tell us which credit cards you have. Pick a shop, and the one that gives the most back slides out.</p><button class="btn" id="jump">Pick my cards</button></div>
-      <figure>${pocket(ex.card, demo.filter((c) => c !== ex.card), `<div class="back">${inr(ex.value)}</div><div class="on">back on ₹1,200 at Zepto</div>`)}<figcaption>Example with three cards</figcaption></figure></section><h2 id="mine">Which cards do you have?</h2>` : `<h2>Add or change cards</h2><p class="mute">Tap every card you have, then save.</p>`}
+  app.innerHTML = `${first ? `<section class="hero"><div><h1>Which card should you pay with?</h1><p class="lead">Tell us which credit cards you have. Pick a shop, and the cat holds up the one that gives the most back.</p><button class="btn" id="jump">Pick my cards</button></div>
+      <figure>${stage('love', `${inr(ex.value)} back!`, ex.card, 'tall')}<figcaption>Example: ₹1,200 at Zepto, best of three cards</figcaption></figure></section><h2 id="mine">Which cards do you have?</h2>` : `<h2>Add or change cards</h2><p class="mute">Tap every card you have, then save.</p>`}
     <div class="field find"><label for="q">Find your card</label><div class="find">${icon('find')}<input id="q" type="search" placeholder="Millennia, Flipkart, Kotak…" value="${esc(query)}" autocomplete="off"></div></div>
     <div class="strip" id="banks" role="group" aria-label="Show one bank"></div><div id="grid"></div><div class="dock"><button class="btn full" id="done"></button></div>`;
   if (first) $('#jump').onclick = () => $('#mine').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
@@ -114,13 +115,13 @@ function drawOwn() {
 // ---- pay ----
 // What the person can call a website or shop we don't list. Each picks the reward category.
 const KINDS = [['shopping', 'Shopping'], ['fashion', 'Clothes or beauty'], ['electronics', 'Electronics'], ['grocery', 'Groceries'], ['food', 'Food'], ['ota', 'Travel booking'], ['hotel', 'Hotel'], ['movies', 'Movies or shows'], ['pharmacy', 'Medicines'], ['cab', 'Cab or bike'], ['utility', 'Bill'], ['other', 'Something else']];
-const SHORT = 6, TRY = 1000;
+const SHORT = 8, TRY = 1000;
 function drawPay() {
-  app.innerHTML = `<div class="pay"><div><h2>Where are you paying?</h2>
+  app.innerHTML = `<div class="pay"><div><h2>Where are you paying?</h2>${stage('hi', 'Tell me the shop. I’ll pick the card!', null, 'wide', ['bags', 'noodles', 'plane'])}
       <div class="bar"><div class="find">${icon('find')}<input id="pq" type="search" aria-label="Website, app, shop or bill" placeholder="Any shop, app or bill" maxlength="40" autocomplete="off"></div>
       <div class="seg" role="group" aria-label="How are you paying?"><button data-m="1">Online</button><button data-m="0">In a shop</button></div></div>
       <div class="strip" id="secs" role="group" aria-label="Show one kind of place"></div>
-      <p class="small mute" style="margin:4px 0 0">Each sign shows your best rate there on a ₹1,000 payment.</p><div id="places"></div></div>
+      <p class="small mute" style="margin:4px 0 0">The % is your best rate there on a ₹1,000 payment.</p><div id="places"></div></div>
     <dialog id="pay" aria-labelledby="pt"></dialog></div>`;
   $$('[data-m]').forEach((b) => b.onclick = () => {
     S.last[S.on ? 'on' : 'off'] = S.place; S.on = b.dataset.m === '1'; sec = '';
@@ -133,28 +134,28 @@ function drawPay() {
 function side() { const d = $('#pay'); if (!d) return; if (d.open) d.close(); d.className = wide.matches ? 'side' : 'pop'; d.innerHTML = ''; if (wide.matches) { d.show(); answer(); app.focus({ preventScroll: true }); } }
 wide.addEventListener('change', () => view === 'pay' && side());
 function signTile(p) {
-  const q = at(p.id, fits(p) ? S.on : !S.on), w = ranked(q, TRY)[0], [a, b, wd] = sign(p), r = w.value / TRY * 100;
-  return `<button class="sign ${wd || (p.name.length > 9 ? 'n' : '')}${p.name.length < 8 ? ' l' : ''}" data-p="${esc(p.id)}" ${p.id === S.place && wide.matches ? 'aria-current="true"' : ''} aria-label="${esc(p.name)}. ${r ? `Best: ${esc(full(w.card))}, ${short(r)}` : 'No reward on your cards'}"><div class="bd" style="--sb:${a};--sf:${b}">${icon(CAT[p.cat])}<span>${esc(p.name).replace(/([a-z])(Mart|Trip|Basket|Easy|Show|Lane)/g, '$1<wbr>$2')}</span></div><div class="rt${r ? '' : ' no'}">${r ? `<i style="${bg(w.card)}"></i>${short(r)}` : 'No reward'}</div></button>`;
+  const q = at(p.id, fits(p) ? S.on : !S.on), w = ranked(q, TRY)[0], r = w.value / TRY * 100;
+  return `<button class="sign" data-p="${esc(p.id)}" ${p.id === S.place && wide.matches ? 'aria-current="true"' : ''} aria-label="${esc(p.name)}. ${r ? `Best: ${esc(full(w.card))}, ${short(r)}` : 'No reward on your cards'}"><i style="--t:${tile(p)}">${pic(shows(p))}</i><b>${esc(p.name)}</b><u class="${r ? '' : 'no'}">${r ? short(r) : 'None'}</u></button>`;
 }
 function places() {
   const raw = $('#pq').value.trim(), q = raw.toLowerCase(), signs = (l, x = '') => `<div class="signs">${l.map(signTile).join('')}${x}</div>`;
   $$('[data-m]').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.m === '1') === S.on));
   const secs = SECTIONS.map(([n]) => n).filter((n) => PLACES.some((p) => p.sec === n && fits(p)));
-  $('#secs').innerHTML = ['', ...secs].map((n) => `<button data-s0="${esc(n)}" aria-pressed="${!q && n === sec}">${icon(n ? SEC[n] : 'grid')}${esc(n || 'All')}</button>`).join('');
+  $('#secs').innerHTML = ['', ...secs].map((n) => `<button data-s0="${esc(n)}" aria-pressed="${!q && n === sec}">${n ? pic(SEC[n]) : ''}${esc(n || 'All')}</button>`).join('');
   let h = '';
   if (q) {
     // Searching looks at both sides. Tapping a result flips the switch if needed.
     const l = [...S.sites, ...PLACES].filter((p) => (p.name + ' ' + CATS[p.cat]).toLowerCase().includes(q));
     if (l.length) h += '<div style="height:16px"></div>' + signs(l);
-    if (!l.some((p) => p.name.toLowerCase() === q)) h += `<div class="cat">${l.length ? 'Not the one?' : 'Not in our list, but you can still use it.'} What does “${esc(raw)}” sell?</div><div class="chips">${KINDS.map(([k, n]) => `<button data-k="${k}">${icon(CAT[k])}${n}</button>`).join('')}</div>`;
+    if (!l.some((p) => p.name.toLowerCase() === q)) h += `<div class="ask">${l.length ? 'Not the one?' : 'Not in our list, but you can still use it.'} What does “${esc(raw)}” sell?</div><div class="chips">${KINDS.map(([k, n]) => `<button data-k="${k}">${pic(CATPIC[k])}${n}</button>`).join('')}</div>`;
   } else {
-    const rec = S.recent.map(place).filter((p) => p && fits(p)).slice(0, 3), mine = S.sites.filter((p) => fits(p));
-    if (!sec && rec.length) h += `<h3 class="sec">${icon('clock')}Used lately</h3>${signs(rec)}`;
-    if (!sec && mine.length) h += `<h3 class="sec">${icon('plus')}Added by you</h3>${signs(mine)}<button class="link small" id="clr">Remove these</button>`;
+    const rec = S.recent.map(place).filter((p) => p && fits(p)).slice(0, 4), mine = S.sites.filter((p) => fits(p));
+    if (!sec && rec.length) h += `<h3 class="sec">${pic('clock')}Used lately</h3>${signs(rec)}`;
+    if (!sec && mine.length) h += `<h3 class="sec">${pic('star')}Added by you</h3>${signs(mine)}<button class="link small" id="clr">Remove these</button>`;
     h += SECTIONS.filter(([n]) => !sec || n === sec).map(([n]) => {
       const l = PLACES.filter((p) => p.sec === n && fits(p)); if (!l.length) return '';
       const cut = !sec && l.length > SHORT && !open.has(n), show = cut ? l.slice(0, SHORT - 1) : l;
-      return `<h3 class="sec">${icon(SEC[n])}${esc(n)}</h3>${signs(show, cut ? `<button class="sign plus" data-s="${esc(n)}" aria-label="Show ${l.length - show.length} more in ${esc(n)}">+${l.length - show.length} more</button>` : '')}`;
+      return `<h3 class="sec">${pic(SEC[n])}${esc(n)}</h3>${signs(show, cut ? `<button class="sign plus" data-s="${esc(n)}" aria-label="Show ${l.length - show.length} more in ${esc(n)}"><i>+${l.length - show.length}</i><b>More</b></button>` : '')}`;
     }).join('');
   }
   const box = $('#places'); box.innerHTML = h;
@@ -191,25 +192,27 @@ function answer() {
 let shown = '';
 function result() {
   const p = at(S.place), a = S.amount, box = $('#res');
-  if (!(a > 0)) { shown = ''; box.innerHTML = '<p class="lead">Type an amount to see your best card.</p>'; return; }
-  const l = ranked(p, a), w = l[0], rest = l.slice(1), c = w.card, cs = rest.map((r) => r.card);
+  if (!(a > 0)) { shown = ''; box.innerHTML = stage('hi', 'How much is it? Type the amount.', null, 'wide', ['coin', 'sparkles', 'coin']); return; }
+  const l = ranked(p, a), w = l[0], rest = l.slice(1), c = w.card;
   if (!w.value) {
     shown = '';
-    box.innerHTML = pocket(null, l.map((r) => r.card), `<h2 style="margin:0">None of your cards earns a reward here</h2><p style="margin:10px 0 0;color:#d3ebe2">${p.cat === 'fuel' ? 'Pay with a card that waives the fuel surcharge. Many cards waive 1% within limits.' : 'Check for a card fee before you pay. UPI or a bank transfer may cost less.'}</p>`) + list(l, p, 'Why');
+    box.innerHTML = `${stage('sad', 'Nothing here today.', null, 'wide', [shows(p), 'coin', shows(p)])}<div class="mid"><h2>None of your cards earns a reward here</h2><p class="mute">${p.cat === 'fuel' ? 'Pay with a card that waives the fuel surcharge. Many cards waive 1% within limits.' : 'Check for a card fee before you pay. UPI or a bank transfer may cost less.'}</p></div>${list(l, p, 'Why')}`;
     return bind();
   }
   const next = rest[0], diff = next ? w.value - next.value : 0, why = [reason(w, p) + '.'];
   if (c.pv) why.push(`Paid as points, counted at ₹${(S.opts[c.id] || {}).pv ?? c.pv} each. ${c.pvNote ? esc(c.pvNote) : ''}`);
   if (w.cap != null) why.push(`${inr(Math.max(0, w.capLeft - w.special))} of the ${inr(w.cap)} ${per(w) === 'quarter' ? 'quarterly' : 'monthly'} limit left after this.`);
   if (w.note) why.push(esc(w.note));
-  box.innerHTML = `${pocket(c, cs, `<div class="back">${inr(w.value)}</div><div class="on">back on ${inr(a)}</div>
-      ${diff >= 1 ? `<div class="more">${inr(diff)} more than your next best card</div>` : next ? '<div class="more">Same as your next best card</div>' : ''}
-      <ul class="why">${why.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul>
-      <button class="btn gold full" data-log="${c.id}" style="margin-top:20px">I paid with this card</button>`)}
+  const back = w.value / a * 100, mood = back >= 3 ? 'love' : back >= 1 ? 'happy' : 'sly';
+  box.innerHTML = `${stage(mood, { love: 'This one!', happy: 'Use this one.', sly: 'Small, but it’s your best.' }[mood], c)}
+    <div class="mid"><p>Pay with <b>${esc(full(c))}</b></p><div class="back">${inr(w.value)}</div><p>back on ${inr(a)}</p>
+      ${diff >= 1 ? `<div class="more">${inr(diff)} more than your next best card</div>` : next ? '<div class="more">Same as your next best card</div>' : ''}</div>
+    <ul class="why">${why.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul>
+    <button class="btn full" data-log="${c.id}" style="margin-top:18px">I paid with this card</button>
     ${c.seen === 'search' ? `<div class="warn">We couldn’t open ${esc(c.bank)}’s page ourselves to check this rate. <a href="${c.url}" target="_blank" rel="noopener">See it on the bank’s site</a>.</div>` : ''}
     ${rest.length ? list(rest, p, 'Your other cards', w.value) : '<p class="mute" style="margin-top:16px">Add another card to compare. <button class="link" data-add>Add cards</button></p>'}`;
-  // The card only slides out when the answer changes, not on every key press
-  if (shown === c.id + p.id) $('.up', box).style.animation = 'none';
+  // The card only pops up when the answer changes, not on every key press
+  if (shown === c.id + p.id) $$('.up,.cat', box).forEach((e) => { e.style.animation = 'none'; });
   shown = c.id + p.id; bind();
 }
 const list = (l, p, t, best) => l.length ? `<h3>${t}</h3><ul class="rows">${l.map((r) => `<li>${face(r.card, 1)}<div class="g"><b>${esc(full(r.card))}</b><span>${reason(r, p)}</span>${best ? `<div class="len"><i style="width:${r.value / best * 100}%"></i></div>` : ''}</div><div class="v">${inr(r.value)}<br><button class="link small" style="padding:0" data-log="${r.card.id}" aria-label="I paid with ${esc(full(r.card))}">I used this</button></div></li>`).join('')}</ul>` : '';
@@ -264,11 +267,11 @@ function rules(c) {
 function spend(id) { const f = new Date(); f.setFullYear(f.getFullYear() - 1); const d = f.toISOString().slice(0, 10); return S.log.reduce((s, e) => (e.card === id && e.date > d ? s + e.amount : s), 0); }
 
 // ---- next card ----
-const PLAN = [['amazon', 'Amazon', 'bag', 3000], ['flipkart', 'Flipkart', 'bag', 2000], ['online', 'Other websites', 'grid', 2000], ['blinkit', 'Grocery apps', 'basket', 4000], ['swiggy', 'Food delivery', 'fork', 2000], ['restaurant', 'Restaurants', 'fork', 2000], ['supermarket', 'Supermarket', 'basket', 3000], ['shop', 'Other shops', 'bag', 4000], ['makemytrip', 'Travel booking', 'plane', 0], ['pump', 'Petrol', 'pump', 2000], ['bill', 'Bills', 'bolt', 2000]];
+const PLAN = [['amazon', 'Amazon', 'box', 3000], ['flipkart', 'Flipkart', 'bags', 2000], ['online', 'Other websites', 'web', 2000], ['blinkit', 'Grocery apps', 'milk', 4000], ['swiggy', 'Food delivery', 'noodles', 2000], ['restaurant', 'Restaurants', 'plate', 2000], ['supermarket', 'Supermarket', 'cart', 3000], ['shop', 'Other shops', 'store', 4000], ['makemytrip', 'Travel booking', 'suitcase', 0], ['pump', 'Petrol', 'pump', 2000], ['bill', 'Bills', 'bulb', 2000]];
 function drawFind() {
   const v = S.plan || Object.fromEntries(PLAN.map((p) => [p[0], p[3]]));
-  app.innerHTML = `<h2>Find your next card</h2><p class="lead" style="max-width:52ch">Type what you spend in a month. See which new card would add the most to the cards you already have, after its yearly fee.</p>
-    <div class="plan"><div><h3 style="margin-top:8px">Your month</h3>${S.plan ? '' : '<p class="small mute" id="eg">These are example amounts. Change them to yours.</p>'}<div class="box">${PLAN.map(([id, n, i]) => `<div class="spend">${icon(i)}<label for="s-${id}">${n}</label><div><span>₹</span><input type="number" min="0" inputmode="numeric" id="s-${id}" data-w="${id}" value="${v[id] || 0}"></div></div>`).join('')}</div></div><div id="plan" aria-live="polite"></div></div>`;
+  app.innerHTML = `<h2>Find your next card</h2>${stage('happy', 'Let’s find your next card!', null, 'wide', ['search', 'coin', 'trophy'])}<p class="mute" style="max-width:60ch;margin-top:14px">See which new card would add the most to the cards you already have, after its yearly fee.</p>
+    <div class="plan"><div><h3 style="margin-top:8px">Your month</h3>${S.plan ? '' : '<p class="small mute" id="eg">These are example amounts. Change them to yours.</p>'}<div class="box">${PLAN.map(([id, n, i]) => `<div class="spend">${pic(i)}<label for="s-${id}">${n}</label><div><span>₹</span><input type="number" min="0" inputmode="numeric" id="s-${id}" data-w="${id}" value="${v[id] || 0}"></div></div>`).join('')}</div></div><div id="plan" aria-live="polite"></div></div>`;
   let t; $$('[data-w]').forEach((i) => i.oninput = () => { if ($('#eg')) $('#eg').remove(); S.plan = Object.fromEntries($$('[data-w]').map((x) => [x.dataset.w, Math.max(0, +x.value || 0)])); save(); clearTimeout(t); t = setTimeout(planned, 350); });
   planned(v);
 }
@@ -291,11 +294,11 @@ function drawSaved() {
   const m = today().slice(0, 7), mon = S.log.filter((e) => e.date.startsWith(m)), sum = (l, f) => l.reduce((s, e) => s + f(e), 0);
   const got = sum(mon, (e) => e.value), miss = sum(mon, (e) => Math.max(0, e.best - e.value)), sp = sum(mon, (e) => e.amount);
   const by = [...new Set(mon.map((e) => e.card))].map((id) => ({ c: card(id), v: sum(mon.filter((e) => e.card === id), (e) => e.value), a: sum(mon.filter((e) => e.card === id), (e) => e.amount) })).sort((a, b) => b.v - a.v);
-  app.innerHTML = `<h2>Rewards this month</h2>${S.log.length ? `<div class="earned">${inr(got)}</div><p class="lead" style="margin:4px 0 0">earned on ${inr(sp)} of spending</p>${got + miss > 0 ? `<div class="split" aria-hidden="true"><i style="flex:${got}"></i>${miss >= 1 ? `<i style="flex:${miss}"></i>` : ''}</div>` : ''}<p>${miss >= 1 ? `<b class="loss">${inr(miss)} missed</b> by using another card` : mon.length ? 'You used the best card every time.' : ''}</p>
+  app.innerHTML = `<h2>Rewards this month</h2>${S.log.length ? `${stage(miss >= 1 ? 'shock' : 'love', miss >= 1 ? `Oh no, ${inr(miss)} missed!` : mon.length ? 'Best card every time!' : 'A fresh month. Let’s save!', null, 'wide', ['trophy', 'coin', 'coin'])}<div class="earned">${inr(got)}</div><p class="lead" style="margin:4px 0 0">earned on ${inr(sp)} of spending</p>${got + miss > 0 ? `<div class="split" aria-hidden="true"><i style="flex:${got}"></i>${miss >= 1 ? `<i style="flex:${miss}"></i>` : ''}</div>` : ''}<p>${miss >= 1 ? `<b class="loss">${inr(miss)} missed</b> by using another card` : mon.length ? 'You used the best card every time.' : ''}</p>
     <div class="two"><div>${by.length ? `<h3>By card</h3><ul class="rows">${by.map((x) => `<li>${face(x.c, 1)}<div class="g"><b>${esc(full(x.c))}</b><span>${inr(x.a)} spent</span></div><div class="v">${inr(x.v)}</div></li>`).join('')}</ul>` : '<p class="mute">Nothing saved this month yet.</p>'}
       <p class="small mute">Estimates, not your bank’s figures. Limits here follow the calendar month. Some banks follow your statement date.</p><button class="btn alt" id="csv">Download as CSV</button></div>
     <div><h3>Payments</h3><ul class="rows">${[...S.log].reverse().slice(0, 100).map((e) => `<li><div class="g"><b>${esc(e.pn || (place(e.place) || {}).name || e.place)}, ${inr(e.amount)}</b><span>${new Date(e.date + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${esc(full(card(e.card)))}${e.best - e.value >= 1 && card(e.bestCard) ? `. ${esc(card(e.bestCard).name)} would have given ${inr(e.best)}` : ''}</span></div><div class="v">${inr(e.value)}<br><button class="link small" style="padding:0" data-del="${e.id}" aria-label="Delete this payment">Delete</button></div></li>`).join('')}</ul></div></div>`
-    : `<p class="lead">Nothing saved yet. After you pay, tap “I paid with this card” and your rewards add up here. It also keeps count of each card’s monthly limit.</p><button class="btn" id="topay">Find my best card</button>`}`;
+    : `${stage('hi', 'I’ll count your rewards here.', null, 'wide', ['trophy', 'coin', 'coin'])}<p class="lead" style="margin-top:16px">Nothing saved yet. After you pay, tap “I paid with this card” and your rewards add up here. It also keeps count of each card’s monthly limit.</p><button class="btn" id="topay">Find my best card</button>`}`;
   if ($('#topay')) $('#topay').onclick = () => go('pay');
   app.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { S.log = S.log.filter((e) => e.id !== b.dataset.del); save(); draw(); toast('Payment deleted'); });
   if ($('#csv')) $('#csv').onclick = () => {

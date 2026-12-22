@@ -1,6 +1,6 @@
 # Konsa Card?
 
-Add your credit cards by name, pick a shop, and the card that gives the most back slides out of the wallet. No card numbers, no login. Everything stays in the browser.
+Add your credit cards by name, pick a shop, and a cat holds up the card that gives the most back. No card numbers, no login. Everything stays in the browser.
 
 Plain HTML, CSS and JavaScript. No build step: open `index.html`, or serve the folder.
 
@@ -8,12 +8,13 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html`, or serve the f
 | --- | --- |
 | `rates.js` | Reward rules for every card, and the list of shops. **Keep this one up to date.** Change a rule, update `CHECKED`, run the tests. |
 | `engine.js` | Works out the reward: point blocks, limits, minimum payments, yearly steps, and a year of spending for Next card. |
-| `art.js` | Shop signs, card patterns and icons. No bank, network or shop logos. |
+| `art.js` | Tile colours, which picture each shop shows, card patterns and icons. No bank, network or shop logos. |
+| `pics/` | 3D pictures and the cat: Microsoft Fluent Emoji, MIT licence (`pics/LICENSE`). |
 | `app.js`, `style.css`, `index.html` | The app. |
 | `sw.js`, `manifest.webmanifest` | Make it installable and work offline. Raise `CACHE` in `sw.js` when you add a file. |
 | `test.js` | Run `node test.js`. Includes worked examples from the banks' own terms. |
 
-A new shop goes in `SECTIONS` in `rates.js` (1 online only, 0 in shops only, 2 both). Give it a sign in `art.js`, or it takes its category's colours.
+A new shop goes in `SECTIONS` in `rates.js` (1 online only, 0 in shops only, 2 both). Give it a colour in `TILE` and a picture in `SHOWS` in `art.js`, or it takes its category's.
 
 People can add any card or shop we don't list. Both are saved only in their browser.
 

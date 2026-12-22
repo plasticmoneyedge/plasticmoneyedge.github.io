@@ -97,11 +97,13 @@ const T = {
     assert.equal(year([], am, { now }).net, 0);
     const two = year([c, C('icici-amazon')], am, { now }); assert(two.rewards >= 6000);
   },
-  'every sign is easy to read and every icon exists'() {
-    const lum = (h) => { h = h.length === 4 ? h.replace(/[^#]/g, '$&$&') : h; const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
-    for (const p of D.PLACES) { const [a, b] = A.sign(p).map((x) => (x[0] === '#' ? lum(x) : 0)), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); assert(k >= 4.5, `${p.id} contrast ${k.toFixed(1)}`); }
-    for (const id of Object.keys(A.SIGNS)) assert(P(id), 'sign without a place: ' + id);
-    for (const [n] of D.SECTIONS) assert(A.SEC[n], n); for (const k of Object.keys(D.CATS)) assert(A.CAT[k] && A.KIND[k], k);
+  'every place has a colour and a picture, and every picture is there'() {
+    const fs = require('fs'), have = (n) => fs.existsSync(`${__dirname}/pics/${n}.webp`);
+    for (const p of D.PLACES) { assert(/^#/.test(A.tile(p)), p.id); assert(have(A.shows(p)), p.id); }
+    for (const n of A.FILES) assert(have(n), n);
+    for (const f of fs.readdirSync(__dirname + '/pics')) if (f.endsWith('.webp')) assert(A.FILES.includes(f.slice(0, -5)), 'unused ' + f);
+    for (const id of Object.keys(A.TILE)) assert(P(id), 'colour without a place: ' + id);
+    for (const [n] of D.SECTIONS) assert(have(A.SEC[n]), n); for (const k of Object.keys(D.CATS)) assert(A.CATPIC[k] && A.KIND[k], k);
   },
 };
 let bad = 0;
