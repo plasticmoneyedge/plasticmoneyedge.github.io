@@ -74,7 +74,10 @@ function year() {
 $('#mon').oninput = year;
 
 // ---- pictures ----
-$('#h1').innerHTML = `${face(card('axis-ace'), 0, 'x1')}${face(card('sbi-cashback'), 0, 'x2')}`;
+$('#h1').innerHTML = '<div></div>';
+const roller = KC_DECK($('#h1 div'), ['sbi-cashback', 'icici-amazon', 'hdfc-millennia', 'axis-flipkart', 'hdfc-swiggy'].map(card));
+let seen = false; if ('IntersectionObserver' in window) new IntersectionObserver((l) => { seen = l[0].isIntersecting; }).observe($('#h1'));
+if (!calm.matches) setInterval(() => { if (seen && !document.hidden) roller.roll(1); }, 2200);
 $('#h2').innerHTML = ['amazon', 'swiggy', 'uber', 'zepto', 'myntra', 'iocl'].map((i) => tileOf(at(i))).join('');
 $('#h3').innerHTML = buddy('hi') + pic('coin', 'c1') + pic('coin', 'c2') + pic('sparkles', 'c3');
 $('#t1').innerHTML = pic('calendar'); $('#t2').innerHTML = pic('phone'); $('#t3').innerHTML = pic('trophy');

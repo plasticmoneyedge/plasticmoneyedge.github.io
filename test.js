@@ -109,7 +109,7 @@ const T = {
     const fs = require('fs'), have = (n) => fs.existsSync(`${__dirname}/pics/${n}.webp`);
     for (const p of D.PLACES) { assert(/^#/.test(A.tile(p)), p.id); assert(have(A.shows(p)), p.id); }
     for (const n of A.FILES) assert(have(n), n);
-    for (const [, f] of fs.readFileSync(__dirname + '/sw.js', 'utf8').matchAll(/'([\w./-]+\.(?:js|css|html|png|woff2|webmanifest))'/g)) assert(fs.existsSync(__dirname + '/' + f), f);
+    for (const [, f] of fs.readFileSync(__dirname + '/sw.js', 'utf8').matchAll(/'([\w./-]+\.(?:js|css|html|png|svg|woff2|webmanifest))'/g)) assert(fs.existsSync(__dirname + '/' + f), f);
     for (const f of fs.readdirSync(__dirname + '/pics')) if (f.endsWith('.webp')) assert(A.FILES.includes(f.slice(0, -5)), 'unused ' + f);
     for (const id of Object.keys(A.TILE)) assert(P(id), 'colour without a place: ' + id);
     for (const [n] of D.SECTIONS) assert(have(A.SEC[n]), n); for (const k of Object.keys(D.CATS)) assert(A.CATPIC[k] && A.KIND[k], k);

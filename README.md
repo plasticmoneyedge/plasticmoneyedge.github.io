@@ -10,6 +10,7 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html`, or serve the f
 | `engine.js` | Works out the reward: point blocks, limits, minimum payments, yearly steps, and a year of spending for Next card. |
 | `index.html`, `home.js`, `home.css` | The website: live demo, yearly comparison, calculators, questions. Uses the same rates and engine as the app. |
 | `app.html` | The app itself. This is what opens from the Home screen icon. |
+| `deck.js` | The rolling card deck in the wallet: swipe, arrows, or roll to a card. |
 | `tools.js` | The three calculators (minimum due, no-cost EMI, yearly fee). |
 | `art.js` | Tile colours, which picture each shop shows, card patterns and icons. No bank, network or shop logos. |
 | `pics/` | 3D pictures and the smiley (six moods, `mood_*`): Microsoft Fluent Emoji, MIT licence (`pics/LICENSE`). |

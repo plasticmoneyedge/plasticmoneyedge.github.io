@@ -59,7 +59,7 @@ function drawPick() {
     <div class="strip" id="banks" role="group" aria-label="Show one bank"></div><div id="grid"></div><div class="dock"><button class="btn full" id="done"></button></div>`;
   if (first) $('#jump').onclick = () => $('#mine').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
   $('#q').oninput = (e) => { query = e.target.value; bank = ''; grid(); };
-  $('#done').onclick = () => { S.mine = all().filter((c) => draft.has(c.id)).map((c) => c.id); if (!save()) toast('This browser isn’t saving data, so your cards will be gone when you close it.'); query = bank = ''; go(first ? 'pay' : 'cards'); };
+  $('#done').onclick = () => { const had = S.mine; S.mine = all().filter((c) => draft.has(c.id)).map((c) => c.id); const nu = S.mine.find((x) => !had.includes(x)); if (nu) { front = nu; fresh = true; } if (!save()) toast('This browser isn’t saving data, so your cards will be gone when you close it.'); query = bank = ''; go(first ? 'pay' : 'cards'); };
   $('#banks').innerHTML = ['', ...new Set(CARDS.map((c) => c.bank))].map((b) => `<button data-b="${esc(b)}">${esc(b || 'All banks')}</button>`).join('');
   $$('#banks button').forEach((b) => b.onclick = () => { bank = b.dataset.b; $('#q').value = query = ''; grid(); });
   grid();
@@ -220,15 +220,42 @@ function bind() {
 
 // ---- wallet ----
 const feeText = (c) => (c.own ? 'Added by you' : c.fee == null ? 'Fee not confirmed' : c.fee ? `${inr(c.fee)} a year + GST` : 'No yearly fee');
+let front = null, fresh = false, seeAll = false; // the card on top of the deck
 function drawCards() {
   const cs = S.mine.map(card), best = [['Amazon', 'amazon'], ['Flipkart', 'flipkart'], ['Myntra', 'myntra'], ['Blinkit', 'blinkit'], ['Zepto', 'zepto'], ['Swiggy', 'swiggy'], ['Zomato', 'zomato'], ['Any other website', 'online'], ['Supermarket', 'supermarket'], ['Restaurant', 'restaurant'], ['Any other shop', 'shop'], ['IndianOil pump', 'iocl'], ['Bills', 'bill'], ['Flights', 'airline']];
   const m = today().slice(0, 7), got = S.log.filter((e) => e.date.startsWith(m)).reduce((s, e) => s + e.value, 0), nof = cs.filter((c) => !c.own && c.fee == null).length;
   app.innerHTML = `<h2>Your wallet</h2><div class="stats"><div><b>${cs.length}</b>card${cs.length > 1 ? 's' : ''}</div><div><b>${inr(cs.reduce((s, c) => s + (c.fee || 0), 0))}</b>fees a year, before GST${nof ? `. ${nof} not confirmed` : ''}</div><div><b>${inr(got)}</b>earned this month</div></div>
-    <div class="mine">${cs.map((c) => `<button data-c="${c.id}" aria-label="${esc(full(c))}, rates and settings">${face(c)}<span>${feeText(c)}</span></button>`).join('')}<div><button class="new" id="add">${icon('plus')}Add or change</button></div></div>
+    ${cs.length > 1 ? `<div class="wal"><div><div id="deck" tabindex="0" role="group" aria-label="Your cards. Swipe or use the arrow keys"></div>
+      <div class="turn"><button id="prev" aria-label="Card before">${icon('left')}</button><div id="now" aria-live="polite"></div><button id="next" aria-label="Next card">${icon('right')}</button></div><div class="wins" id="wins"></div></div>
+      <div><h3 style="margin-top:4px">Tap a shop. The best card rolls up.</h3><div class="sl" id="rollto">${ROLL.map((id) => `<button class="sign" data-r="${id}"><i style="--t:${tile(place(id))}">${pic(shows(place(id)))}</i><b>${esc(place(id).name)}</b></button>`).join('')}</div>
+      <div class="acts"><button class="btn alt" id="rates">Rates and settings</button><button class="btn alt" id="seeall" aria-expanded="${seeAll}">${seeAll ? 'Hide the full list' : `See all ${cs.length} cards`}</button><button class="btn alt" id="add2">Add or change</button></div></div></div>` : ''}
+    <div class="mine" ${cs.length > 1 && !seeAll ? 'hidden' : ''} ${cs.length > 1 ? 'style="margin-top:22px"' : ''}>${cs.map((c) => `<button data-c="${c.id}" aria-label="${esc(full(c))}, rates and settings">${face(c)}<span>${feeText(c)}</span></button>`).join('')}<div><button class="new" id="add">${icon('plus')}Add or change</button></div></div>
     <h2 style="margin-top:40px">Which card for what</h2><p class="mute">Best of your cards on a ₹1,000 payment today.</p>
     <div class="two">${[best.slice(0, 7), best.slice(7)].map((b) => `<ul class="rows">${b.map(([n, id]) => { const r = ranked(at(id), 1000)[0]; return `<li>${r.value ? face(r.card, 1) : '<div style="width:54px"></div>'}<div class="g"><b>${n}</b><span>${r.value ? esc(full(r.card)) : 'None of your cards earns here'}</span></div><div class="v">${r.value ? short(r.value / 10) : ''}</div></li>`; }).join('')}</ul>`).join('')}</div>`;
   $('#add').onclick = openAdd;
+  if (cs.length > 1) deckUp(cs);
   $$('.mine [data-c]').forEach((b) => b.onclick = () => cardSheet(b.dataset.c));
+}
+const ROLL = ['amazon', 'flipkart', 'swiggy', 'zepto', 'blinkit', 'myntra', 'restaurant', 'supermarket', 'uber', 'bill', 'airline', 'iocl'];
+function deckUp(cs) {
+  const top = ROLL.map((id) => [id, ranked(at(id), 1000)[0]]).filter(([, r]) => r.value > 0.005);
+  let said = ''; const press = (id) => $$('#rollto button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.r === id));
+  const d = KC_DECK($('#deck'), cs, { front: Math.max(0, cs.findIndex((c) => c.id === front)), onTap: (c) => cardSheet(c.id), onFront: (c) => {
+    front = c.id; const w = top.filter(([, r]) => r.card.id === c.id);
+    $('#now').innerHTML = `<b>${esc(full(c))}</b><span>${cs.indexOf(c) + 1} of ${cs.length}. ${feeText(c)}</span>`;
+    $('#wins').innerHTML = said || (w.length ? `Your best card for ${w.slice(0, 3).map(([id, r]) => `${esc(place(id).name)} <b>${short(r.value / 10)}</b>`).join(', ')}${w.length > 3 ? ` and ${w.length - 3} more` : ''}` : 'Another of your cards gives the same or more at these shops.');
+    said = ''; } });
+  if (fresh) { fresh = false; $('#deck').classList.add('fresh'); setTimeout(() => $('#deck') && $('#deck').classList.remove('fresh'), 700); }
+  $('#prev').onclick = () => { press(''); d.roll(-1); }; $('#next').onclick = () => { press(''); d.roll(1); };
+  $('#deck').addEventListener('pointerdown', () => press(''));
+  $$('#rollto button').forEach((b) => b.onclick = () => {
+    const id = b.dataset.r, r = ranked(at(id), 1000)[0]; press(id);
+    if (r.value < 0.005) { $('#wins').textContent = `None of your cards earns at ${place(id).name}.`; return; }
+    said = `Best for ${esc(place(id).name)}: <b>${inr(r.value)} back</b> on ₹1,000`;
+    if (front === r.card.id) { $('#wins').innerHTML = said; said = ''; } else d.to(r.card.id);
+  });
+  $('#rates').onclick = () => cardSheet(front); $('#add2').onclick = openAdd;
+  $('#seeall').onclick = () => { seeAll = !seeAll; $('.mine').hidden = !seeAll; $('#seeall').setAttribute('aria-expanded', seeAll); $('#seeall').textContent = seeAll ? 'Hide the full list' : `See all ${cs.length} cards`; };
 }
 // One card: rates, settings, source. Also opens for cards you don't have, from Next card.
 function cardSheet(id) {
@@ -247,7 +274,7 @@ function cardSheet(id) {
   on('#cv', 'onchange', (e) => { const n = +e.value; set('pv', n > 0 ? n : c.pv); if (!(n > 0)) e.value = c.pv; });
   on('#ce', 'onclick', () => { const x = S.own.find((v) => v.id === id); form = { ...x, cap: x.cap || '', extra: x.extra.map((v) => ({ ...v })) }; go('own'); });
   on('#cr', 'onclick', () => { S.mine = S.mine.filter((x) => x !== id); save(); draft = new Set(); go(S.mine.length ? 'cards' : 'start'); toast('Card removed. Its saved payments stay in Rewards.'); });
-  on('#ca', 'onclick', () => { S.mine.push(id); save(); go('cards'); toast('Card added'); });
+  on('#ca', 'onclick', () => { S.mine.push(id); front = id; fresh = true; save(); go('cards'); toast('Card added'); });
   sheet(d);
 }
 function rules(c) {
