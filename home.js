@@ -107,5 +107,14 @@ calc('fee', [['f', 'Yearly fee (₹)', 999], ['a', 'This card’s average reward
   return s === Infinity ? '<strong>Not on rewards</strong><p>Your other card earns the same or more. Keep this one only for its other benefits, such as lounge visits.</p>' : `<strong>${inr(s)}</strong><p>a year is the spending where this card starts to win. That’s ${inr(s / 12)} a month.</p><p class="small">Includes 18% GST on the fee. Many banks drop the fee when you spend enough in a year, so check that first.</p>`;
 });
 
+// Plans show only when there is a way to pay (see pro.js)
+if (KC_PRO.on) {
+  const P = KC_PRO, el = document.querySelector('#plans'); el.hidden = false;
+  el.innerHTML = `<h2>Start with ${P.TRIAL} days of Pro, free</h2><p class="mute">No payment details needed. When the trial ends, you keep the free plan unless you choose to buy.</p>
+    <div class="cols"><div class="free"><h3>Free forever</h3><strong>₹0</strong><ul><li>Your best card at every shop</li><li>Compares ${P.FREE} cards</li><li>All three calculators</li></ul></div>
+    <div class="pro"><h3>Pro</h3><ul><li>Compares all your cards</li><li>Adds up rewards earned and missed</li><li>Tracks each card’s monthly limit</li><li>Finds the next card worth getting</li></ul>
+    <dl>${P.PLANS.map((p) => `<div><dt>${p.name}${p.m > 1 ? `<small>₹${P.monthly(p)} a month, save ₹${P.saving(p)}</small>` : ''}</dt><dd>₹${p.price}</dd></div>`).join('')}</dl></div></div>
+    <a class="btn" href="app.html">Start my free trial</a><p class="small mute">Each plan is one payment. It does not renew by itself. Buy inside the app, under your plan at the top.</p>`;
+}
 answer(); year();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

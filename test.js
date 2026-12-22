@@ -116,6 +116,32 @@ const T = {
     for (const [n] of D.SECTIONS) assert(have(A.SEC[n]), n); for (const k of Object.keys(D.CATS)) assert(A.CATPIC[k] && A.KIND[k], k);
   },
 };
+Object.assign(T, {
+  'plan prices and dates'() {
+    const P = require('./pro.js');
+    assert.deepEqual(P.PLANS.map((p) => [p.m, p.price, P.saving(p), P.monthly(p)]), [[1, 80, 0, 80], [6, 400, 80, 67], [12, 666, 294, 56]]);
+    assert.equal(P.last('2026-12-22', 1), '2027-01-21'); assert.equal(P.last('2027-01-31', 1), '2027-02-28'); assert.equal(P.last('2027-01-01', 12), '2027-12-31'); assert.equal(P.last('2027-08-31', 6), '2028-02-29');
+  },
+  'plans stay off until there is a way to pay'() { const P = require('./pro.js'); if (!P.SET.upi && !Object.keys(P.SET.links).length) assert.equal(P.state({ trial: '2020-01-01', seen: '', keys: [] }, '2026-12-22').pro, true); },
+  'trial, free, paid, and switched-off keys'() {
+    const P = fresh({ upi: 'a@b', blocked: ['BLOCK'] }), st = (o, d) => P.state({ trial: '2026-12-01', seen: '', keys: [], ...o }, d);
+    assert.deepEqual([st({}, '2026-12-01').left, st({}, '2026-12-15').left, st({}, '2026-12-16').kind], [15, 1, 'free']);
+    assert.equal(st({ seen: '2026-12-20' }, '2026-12-02').kind, 'free'); // date turned back
+    assert.equal(st({}, '2026-12-10').next, '2026-12-16'); // buying during the trial keeps the days left
+    const k = (id) => [{ id, start: '2026-12-16', end: '2027-01-15' }];
+    assert.deepEqual([st({ keys: k('AAAAA') }, '2027-01-15').kind, st({ keys: k('AAAAA') }, '2027-01-16').kind, st({ keys: k('BLOCK') }, '2026-12-20').kind, st({ keys: k('AAAAA') }, '2026-12-20').next], ['paid', 'free', 'free', '2027-01-16']);
+  },
+  async 'a key works only when our secret made it and nothing was changed'() {
+    const P = require('./pro.js'), s = globalThis.crypto.subtle, b = (x) => Buffer.from(x).toString('base64url');
+    const pair = () => s.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']), a = await pair(), pub = b(await s.exportKey('raw', a.publicKey)), sec = b(await s.exportKey('pkcs8', a.privateKey));
+    const key = await P.make(sec, 6, '2026-12-22'), ok = await P.check(' ' + key.slice(0, 40) + '\n' + key.slice(40) + ' ', pub);
+    assert.deepEqual([ok.m, ok.start, ok.end], [6, '2026-12-22', '2027-06-21']);
+    assert.equal(await P.check(key.replace('20270621', '20290621'), pub), null); assert.equal(await P.check(key), null); assert.equal(await P.check('PME-hello', pub), null);
+  },
+});
+function fresh(set) { const f = require.resolve('./pro.js'), old = require.cache[f]; delete require.cache[f]; globalThis.KC_SELL = set; const P = require('./pro.js'); delete globalThis.KC_SELL; require.cache[f] = old; return P; }
+(async () => {
 let bad = 0;
-for (const [n, f] of Object.entries(T)) { try { f(); console.log('ok   ' + n); } catch (e) { bad++; console.log('FAIL ' + n + '\n     ' + e.message.split('\n').slice(0, 6).join(' ')); } }
+for (const [n, f] of Object.entries(T)) { try { await f(); console.log('ok   ' + n); } catch (e) { bad++; console.log('FAIL ' + n + '\n     ' + e.message.split('\n').slice(0, 6).join(' ')); } }
 process.exit(bad ? 1 : 0);
+})();

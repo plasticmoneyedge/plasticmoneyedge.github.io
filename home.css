@@ -69,3 +69,8 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 }
 @media(max-width:400px){.btn.go{padding:6px 12px;font-size:15px;white-space:nowrap}}
 @media(max-width:359px){.show .stage.tall .who{width:158px;right:3%}.show .stage.tall .say{font-size:19px;max-width:96px;min-width:0;padding:9px 11px}.btn.go{white-space:nowrap;padding:6px 11px;font-size:15px}.gap{grid-template-columns:78px minmax(0,1fr);gap:6px 10px}.gap .who{width:76px}.gap strong{font-size:38px}}
+
+.price .cols{display:grid;gap:16px;margin:20px 0 22px}.price .cols>div{border-radius:28px;padding:24px 22px}.price .free{background:var(--soft)}.price .pro{background:linear-gradient(155deg,var(--hide1),var(--hide2));color:#fff}
+.price h3{margin:0 0 6px;font-size:24px}.price strong{font-size:44px;line-height:1;font-weight:800}.price ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.price dl{margin:20px 0 0}.price dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #ffffff4d}.price dt{font-weight:700;font-size:19px;line-height:1.2}.price dt small{display:block;font-weight:400;font-size:15px}.price dd{margin:0;font-weight:800;font-size:30px;line-height:1}
+@media(min-width:760px){.price .cols{grid-template-columns:.8fr 1.2fr;align-items:start}.price .cols>div{padding:32px}}
+.price .btn+.small{margin-top:16px}

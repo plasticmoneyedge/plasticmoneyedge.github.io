@@ -15,13 +15,26 @@ const wide = matchMedia('(min-width:960px)'), calm = matchMedia('(prefers-reduce
 let S = { mine: [], opts: {}, log: [], place: 'amazon', on: true, last: { on: 'amazon', off: 'supermarket' }, recent: [], sites: [], own: [], amount: 1000, plan: null };
 try { S = { ...S, ...JSON.parse(localStorage.getItem('kc.v1') || '{}') }; S.mine = S.mine.filter(card); S.log = S.log.filter((e) => card(e.card)); S.recent = S.recent.filter(place); if (!place(S.place)) S.place = 'amazon'; if (!fits(place(S.place))) S.on = !S.on; } catch (e) {}
 function save() { try { localStorage.setItem('kc.v1', JSON.stringify(S)); return true; } catch (e) { return false; } }
+// ---- plan: trial, free or Pro (see pro.js) ----
+const P = KC_PRO; let mem = { trial: null, seen: '', keys: [] }, plan;
+try { mem = { ...mem, ...JSON.parse(localStorage.getItem('kc.pro') || '{}') }; } catch (e) {}
+mem.keys = mem.keys.map((k) => P.read(k)).filter(Boolean);
+function keep() {
+  const t = today(); if (P.on && S.mine.length && !mem.trial) mem.trial = t; if (P.on && t > mem.seen) mem.seen = t;
+  try { if (P.on) localStorage.setItem('kc.pro', JSON.stringify({ ...mem, keys: mem.keys.map((k) => k.key) })); } catch (e) {}
+  plan = P.state(mem, t);
+}
+keep();
+const day = (d) => new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+// On the free plan, the cards being compared: the ones chosen in the wallet first, then the rest in order
+const active = () => plan.pro ? S.mine : [...(S.use || []).filter((x) => S.mine.includes(x)), ...S.mine.filter((x) => !(S.use || []).includes(x))].slice(0, P.FREE);
 let view = S.mine.length ? 'pay' : 'start', draft = new Set(), query = '', bank = '', sec = '', open = new Set(), form = null;
 const toastBox = $('#toast'); // kept, because a sheet that redraws would drop it
 function toast(t) { const e = toastBox; (($('dialog.pop[open]')) || document.body).append(e); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); }
 
 // ---- drawings ----
 const full = (c) => c.bank + ' ' + c.name;
-const ranked = (p, a) => KC.rank(S.mine.map(card), p, a, { opts: S.opts, log: S.log });
+const ranked = (p, a) => KC.rank(active().map(card), p, a, { opts: S.opts, log: S.log });
 
 // ---- moving around ----
 const TABS = [['pay', 'store', 'Pay'], ['cards', 'purse', 'Wallet'], ['find', 'search', 'Next card'], ['saved', 'coin', 'Rewards']];
@@ -44,6 +57,7 @@ function sheet(d) {
 }
 const top_ = (t, id) => `<div class="top"><h2 id="${id}">${t}</h2><button class="x" aria-label="Close">${icon('close')}</button></div>`;
 function draw() {
+  keep(); badge();
   $('#nav').hidden = !S.mine.length;
   document.body.classList.toggle('start', !S.mine.length);
   $$('nav button').forEach((b) => (b.dataset.go === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
@@ -110,7 +124,7 @@ function drawOwn() {
 const KINDS = [['shopping', 'Shopping'], ['fashion', 'Clothes or beauty'], ['electronics', 'Electronics'], ['grocery', 'Groceries'], ['food', 'Food'], ['ota', 'Travel booking'], ['hotel', 'Hotel'], ['movies', 'Movies or shows'], ['pharmacy', 'Medicines'], ['cab', 'Cab or bike'], ['utility', 'Bill'], ['other', 'Something else']];
 const SHORT = 8, TRY = 1000;
 function drawPay() {
-  app.innerHTML = `<div class="pay"><div><h2>Where are you paying?</h2>${stage('hi', 'Tell me the shop. I’ll pick the card!', null, 'wide', ['bags', 'noodles', 'plane'])}
+  app.innerHTML = `<div class="pay"><div><h2>Where are you paying?</h2>${some()}${stage('hi', 'Tell me the shop. I’ll pick the card!', null, 'wide', ['bags', 'noodles', 'plane'])}
       <div class="bar"><div class="find">${icon('find')}<input id="pq" type="search" aria-label="Website, app, shop or bill" placeholder="Any shop, app or bill" maxlength="40" autocomplete="off"></div>
       <div class="seg" role="group" aria-label="How are you paying?"><button data-m="1">Online</button><button data-m="0">In a shop</button></div></div>
       <div class="strip" id="secs" role="group" aria-label="Show one kind of place"></div>
@@ -211,6 +225,7 @@ function result() {
 const list = (l, p, t, best) => l.length ? `<h3>${t}</h3><ul class="rows">${l.map((r) => `<li>${face(r.card, 1)}<div class="g"><b>${esc(full(r.card))}</b><span>${reason(r, p)}</span>${best ? `<div class="len"><i style="width:${r.value / best * 100}%"></i></div>` : ''}</div><div class="v">${inr(r.value)}<br><button class="link small" style="padding:0" data-log="${r.card.id}" aria-label="I paid with ${esc(full(r.card))}">I used this</button></div></li>`).join('')}</ul>` : '';
 function bind() {
   $$('#res [data-log]').forEach((b) => b.onclick = () => {
+    if (!plan.pro) return planSheet('Saving payments and tracking limits is part of Pro.');
     const p = at(S.place), l = ranked(p, S.amount), r = l.find((x) => x.card.id === b.dataset.log);
     S.log.push({ id: Date.now().toString(36), date: today(), card: r.card.id, place: p.id, pn: label(p), amount: S.amount, value: r.value, best: l[0].value, bestCard: l[0].card.id, grp: r.grp, special: r.special, base: r.base });
     save(); places(); result(); toast(`Saved. ${inr(r.value)} earned.`);
@@ -225,7 +240,7 @@ function drawCards() {
   const cs = S.mine.map(card), best = [['Amazon', 'amazon'], ['Flipkart', 'flipkart'], ['Myntra', 'myntra'], ['Blinkit', 'blinkit'], ['Zepto', 'zepto'], ['Swiggy', 'swiggy'], ['Zomato', 'zomato'], ['Any other website', 'online'], ['Supermarket', 'supermarket'], ['Restaurant', 'restaurant'], ['Any other shop', 'shop'], ['IndianOil pump', 'iocl'], ['Bills', 'bill'], ['Flights', 'airline']];
   const m = today().slice(0, 7), got = S.log.filter((e) => e.date.startsWith(m)).reduce((s, e) => s + e.value, 0), nof = cs.filter((c) => !c.own && c.fee == null).length;
   const stats = `<div class="stats"><div><b>${cs.length}</b>card${cs.length > 1 ? 's' : ''}</div><div><b>${inr(cs.reduce((s, c) => s + (c.fee || 0), 0))}</b>fees a year, before GST${nof ? `. ${nof} not confirmed` : ''}</div><div><b>${inr(got)}</b>earned this month</div></div>`;
-  app.innerHTML = `<h2>Your wallet</h2>${cs.length > 1 ? '' : stats}
+  app.innerHTML = `<h2>Your wallet</h2>${some()}${cs.length > 1 ? '' : stats}
     ${cs.length > 1 ? `<div class="wal"><div><div id="deck" tabindex="0" role="group" aria-label="Your cards. Swipe or use the arrow keys"></div>
       <div class="turn"><button id="prev" aria-label="Card before">${icon('left')}</button><div id="now" aria-live="polite"></div><button id="next" aria-label="Next card">${icon('right')}</button></div><div class="wins" id="wins"></div></div>
       <div><h3 style="margin-top:4px">Tap a shop. The best card rolls up.</h3><div class="sl" id="rollto">${ROLL.map((id) => `<button class="sign" data-r="${id}"><i style="--t:${tile(place(id))}">${pic(shows(place(id)))}</i><b>${esc(place(id).name)}</b></button>`).join('')}</div>
@@ -244,7 +259,7 @@ function deckUp(cs) {
   const d = KC_DECK($('#deck'), cs, { front: Math.max(0, cs.findIndex((c) => c.id === front)), onTap: (c) => cardSheet(c.id), onFront: (c) => {
     front = c.id; const w = top.filter(([, r]) => r.card.id === c.id);
     $('#now').innerHTML = `<b>${esc(full(c))}</b><span>${cs.indexOf(c) + 1} of ${cs.length}. ${feeText(c)}</span>`;
-    $('#wins').innerHTML = said || (w.length ? `Your best card for ${w.slice(0, 3).map(([id, r]) => `${esc(place(id).name)} <b>${short(r.value / 10)}</b>`).join(', ')}${w.length > 3 ? ` and ${w.length - 3} more` : ''}` : 'Another of your cards gives the same or more at these shops.');
+    $('#wins').innerHTML = said || (!active().includes(c.id) ? 'Not compared on the free plan. Tap the card to use it instead of another.' : w.length ? `Your best card for ${w.slice(0, 3).map(([id, r]) => `${esc(place(id).name)} <b>${short(r.value / 10)}</b>`).join(', ')}${w.length > 3 ? ` and ${w.length - 3} more` : ''}` : 'Another of your cards gives the same or more at these shops.');
     said = ''; } });
   if (fresh) { fresh = false; $('#deck').classList.add('fresh'); setTimeout(() => $('#deck') && $('#deck').classList.remove('fresh'), 700); }
   $('#prev').onclick = () => { press(''); d.roll(-1); }; $('#next').onclick = () => { press(''); d.roll(1); };
@@ -266,6 +281,7 @@ function cardSheet(id) {
     ${have && c.waive ? `<div class="meter"><i style="width:${Math.min(100, y / c.waive * 100)}%"></i></div><div class="small mute">${inr(y)} saved here in the last 12 months${y >= c.waive ? '. Waiver target reached.' : `, ${inr(c.waive - y)} to go.`}</div>` : ''}
     ${have && c.opt ? (c.opt.type === 'bool' ? `<label class="check" style="margin-top:10px"><input type="checkbox" id="co" ${(o[c.opt.key] ?? c.opt.def) ? 'checked' : ''}> ${esc(c.opt.label)}</label>` : `<div class="field" style="margin:16px 0 0"><label for="co">${esc(c.opt.label)}</label><input type="number" min="0" inputmode="numeric" id="co" value="${o[c.opt.key] ?? c.opt.def}"></div>`) : ''}
     ${have && c.pv ? `<div class="field" style="margin:16px 0 0"><label for="cv">What one point is worth to you (₹)</label><input type="number" id="cv" min="0" step="0.05" inputmode="decimal" value="${o.pv ?? c.pv}">${c.pvNote ? `<span class="small mute">${esc(c.pvNote)}</span>` : ''}</div>` : ''}
+    ${have && !active().includes(id) ? `<div class="note">Not compared on the free plan, which compares ${P.FREE} cards.<br><button class="btn alt" id="cuse" style="margin-top:10px">Compare this card instead</button></div>` : ''}
     <h3>What it gives back</h3>${rules(c)}
     ${c.own ? '' : `<p class="small mute">${c.seen === 'page' ? `Read on the bank’s page or terms, ${CHECKED}.` : `From search extracts of ${esc(c.bank)}’s own pages, ${CHECKED}. We couldn’t open the page itself.`} <a href="${c.url}" target="_blank" rel="noopener">Bank’s page</a></p>`}
     ${have ? `${c.own ? '<button class="btn alt full" id="ce" style="margin-bottom:6px">Change its rates</button>' : ''}<button class="link" id="cr">Remove this card</button>` : '<button class="btn full" id="ca">I have this card</button>'}`;
@@ -274,6 +290,7 @@ function cardSheet(id) {
   on('#co', 'onchange', (e) => set(c.opt.key, c.opt.type === 'bool' ? e.checked : Math.max(0, +e.value || 0)));
   on('#cv', 'onchange', (e) => { const n = +e.value; set('pv', n > 0 ? n : c.pv); if (!(n > 0)) e.value = c.pv; });
   on('#ce', 'onclick', () => { const x = S.own.find((v) => v.id === id); form = { ...x, cap: x.cap || '', extra: x.extra.map((v) => ({ ...v })) }; go('own'); });
+  on('#cuse', 'onclick', () => { S.use = [id, ...active().slice(0, P.FREE - 1)]; front = id; save(); go('cards'); toast('This card is now compared'); });
   on('#cr', 'onclick', () => { S.mine = S.mine.filter((x) => x !== id); save(); draft = new Set(); go(S.mine.length ? 'cards' : 'start'); toast('Card removed. Its saved payments stay in Rewards.'); });
   on('#ca', 'onclick', () => { S.mine.push(id); front = id; fresh = true; save(); go('cards'); toast('Card added'); });
   sheet(d);
@@ -290,6 +307,7 @@ function spend(id) { const f = new Date(); f.setFullYear(f.getFullYear() - 1); c
 // ---- next card ----
 const PLAN = [['amazon', 'Amazon', 'box', 3000], ['flipkart', 'Flipkart', 'bags', 2000], ['online', 'Other websites', 'web', 2000], ['blinkit', 'Grocery apps', 'milk', 4000], ['swiggy', 'Food delivery', 'noodles', 2000], ['restaurant', 'Restaurants', 'plate', 2000], ['supermarket', 'Supermarket', 'cart', 3000], ['shop', 'Other shops', 'store', 4000], ['makemytrip', 'Travel booking', 'suitcase', 0], ['pump', 'Petrol', 'pump', 2000], ['bill', 'Bills', 'bulb', 2000]];
 function drawFind() {
+  if (!plan.pro) { app.innerHTML = `<h2>Find your next card</h2>${stage('happy', 'I can find it with Pro!', null, 'wide', ['search', 'coin', 'trophy'])}<p class="lead" style="margin-top:16px">Pro checks every card in our list against your own spending, and shows which one would add the most after its fee.</p><button class="btn" data-plan>See Pro plans</button>`; return; }
   const v = S.plan || Object.fromEntries(PLAN.map((p) => [p[0], p[3]]));
   app.innerHTML = `<h2>Find your next card</h2>${stage('happy', 'Let’s find your next card!', null, 'wide', ['search', 'coin', 'trophy'])}<p class="mute" style="max-width:60ch;margin-top:14px">See which new card would add the most to the cards you already have, after its yearly fee.</p>
     <div class="plan"><div><h3 style="margin-top:8px">Your month</h3>${S.plan ? '' : '<p class="small mute" id="eg">These are example amounts. Change them to yours.</p>'}<div class="box">${PLAN.map(([id, n, i]) => `<div class="spend">${pic(i)}<label for="s-${id}">${n}</label><div><span>₹</span><input type="number" min="0" inputmode="numeric" id="s-${id}" data-w="${id}" value="${v[id] || 0}"></div></div>`).join('')}</div></div><div id="plan" aria-live="polite"></div></div>`;
@@ -315,11 +333,11 @@ function drawSaved() {
   const m = today().slice(0, 7), mon = S.log.filter((e) => e.date.startsWith(m)), sum = (l, f) => l.reduce((s, e) => s + f(e), 0);
   const got = sum(mon, (e) => e.value), miss = sum(mon, (e) => Math.max(0, e.best - e.value)), sp = sum(mon, (e) => e.amount);
   const by = [...new Set(mon.map((e) => e.card))].map((id) => ({ c: card(id), v: sum(mon.filter((e) => e.card === id), (e) => e.value), a: sum(mon.filter((e) => e.card === id), (e) => e.amount) })).sort((a, b) => b.v - a.v);
-  app.innerHTML = `<h2>Rewards this month</h2>${S.log.length ? `${stage(miss >= 1 ? 'shock' : 'love', miss >= 1 ? `Oh no, ${inr(miss)} missed!` : mon.length ? 'Best card every time!' : 'A fresh month. Let’s save!', null, 'wide', ['trophy', 'coin', 'coin'])}<div class="earned">${inr(got)}</div><p class="lead" style="margin:4px 0 0">earned on ${inr(sp)} of spending</p>${got + miss > 0 ? `<div class="split" aria-hidden="true"><i style="flex:${got}"></i>${miss >= 1 ? `<i style="flex:${miss}"></i>` : ''}</div>` : ''}<p>${miss >= 1 ? `<b class="loss">${inr(miss)} missed</b> by using another card` : mon.length ? 'You used the best card every time.' : ''}</p>
+  app.innerHTML = `<h2>Rewards this month</h2>${S.log.length ? `${plan.pro ? '' : '<p class="note">Your saved payments are safe. New ones need Pro. <button class="link" data-plan>See plans</button></p>'}${stage(miss >= 1 ? 'shock' : 'love', miss >= 1 ? `Oh no, ${inr(miss)} missed!` : mon.length ? 'Best card every time!' : 'A fresh month. Let’s save!', null, 'wide', ['trophy', 'coin', 'coin'])}<div class="earned">${inr(got)}</div><p class="lead" style="margin:4px 0 0">earned on ${inr(sp)} of spending</p>${got + miss > 0 ? `<div class="split" aria-hidden="true"><i style="flex:${got}"></i>${miss >= 1 ? `<i style="flex:${miss}"></i>` : ''}</div>` : ''}<p>${miss >= 1 ? `<b class="loss">${inr(miss)} missed</b> by using another card` : mon.length ? 'You used the best card every time.' : ''}</p>
     <div class="two"><div>${by.length ? `<h3>By card</h3><ul class="rows">${by.map((x) => `<li>${face(x.c, 1)}<div class="g"><b>${esc(full(x.c))}</b><span>${inr(x.a)} spent</span></div><div class="v">${inr(x.v)}</div></li>`).join('')}</ul>` : '<p class="mute">Nothing saved this month yet.</p>'}
       <p class="small mute">Estimates, not your bank’s figures. Limits here follow the calendar month. Some banks follow your statement date.</p><button class="btn alt" id="csv">Download as CSV</button></div>
     <div><h3>Payments</h3><ul class="rows">${[...S.log].reverse().slice(0, 100).map((e) => `<li><div class="g"><b>${esc(e.pn || (place(e.place) || {}).name || e.place)}, ${inr(e.amount)}</b><span>${new Date(e.date + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${esc(full(card(e.card)))}${e.best - e.value >= 1 && card(e.bestCard) ? `. ${esc(card(e.bestCard).name)} would have given ${inr(e.best)}` : ''}</span></div><div class="v">${inr(e.value)}<br><button class="link small" style="padding:0" data-del="${e.id}" aria-label="Delete this payment">Delete</button></div></li>`).join('')}</ul></div></div>`
-    : `${stage('hi', 'I’ll count your rewards here.', null, 'wide', ['trophy', 'coin', 'coin'])}<p class="lead" style="margin-top:16px">Nothing saved yet. After you pay, tap “I paid with this card” and your rewards add up here. It also keeps count of each card’s monthly limit.</p><button class="btn" id="topay">Find my best card</button>`}`;
+    : `${stage('hi', 'I’ll count your rewards here.', null, 'wide', ['trophy', 'coin', 'coin'])}<p class="lead" style="margin-top:16px">${plan.pro ? 'Nothing saved yet. After you pay, tap “I paid with this card” and your rewards add up here. It also keeps count of each card’s monthly limit.' : 'With Pro, you save each payment and your rewards add up here. It also keeps count of each card’s monthly limit.'}</p>${plan.pro ? '<button class="btn" id="topay">Find my best card</button>' : '<button class="btn" data-plan>See Pro plans</button>'}`}`;
   if ($('#topay')) $('#topay').onclick = () => go('pay');
   app.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { S.log = S.log.filter((e) => e.id !== b.dataset.del); save(); draw(); toast('Payment deleted'); });
   if ($('#csv')) $('#csv').onclick = () => {
@@ -328,6 +346,56 @@ function drawSaved() {
     a.href = u; a.download = 'plastic-money-edge-rewards.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
   };
 }
+// ---- plans ----
+const some = () => plan.pro || S.mine.length <= P.FREE ? '' : `<p class="note">Comparing ${P.FREE} of your ${S.mine.length} cards. <button class="link" data-plan>Compare all with Pro</button></p>`;
+function badge() {
+  const b = $('.safe'); if (!P.on || !S.mine.length) { b.innerHTML = 'No card numbers.<br>No login.'; return; }
+  b.innerHTML = `<button class="badge" data-plan>${plan.kind === 'paid' ? 'Pro' : plan.kind === 'trial' ? `Pro trial<br><b>${plan.left} day${plan.left > 1 ? 's' : ''} left</b>` : 'Free plan<br><b>See Pro</b>'}</button>`;
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-plan]')) planSheet(); });
+let pickM = 12;
+function planSheet(why) {
+  const d = $('#plans'), t = plan;
+  $$('dialog.pop[open]').forEach((x) => x !== d && x.close());
+  d.innerHTML = `${top_('Plastic Money Edge Pro', 'plt')}
+    ${why ? `<p class="note">${why}</p>` : ''}<p style="margin-top:0">${t.kind === 'paid' ? `<b>You have Pro until ${day(t.end)}.</b> Buying again adds time after that date.` : t.kind === 'trial' ? `<b>Your free trial runs until ${day(t.end)}.</b> Nothing is charged when it ends. If you buy now, your plan starts after the trial.` : '<b>Your free trial has ended.</b> Your cards and saved payments are all still here.'}</p>
+    <div class="tiers" role="radiogroup" aria-label="Choose a plan">${P.PLANS.map((p) => `<button role="radio" data-m1="${p.m}" aria-checked="${p.m === pickM}"><span><b>${p.name}</b>${p.m > 1 ? `<small>₹${P.monthly(p)} a month, save ₹${P.saving(p)}</small>` : '<small>Try it for a month</small>'}</span><strong>₹${p.price}</strong></button>`).join('')}</div>
+    <button class="btn full" id="buy"></button><p class="small mute mid" style="padding:8px 0 0">One payment. It does not renew by itself.</p>
+    <ul class="why"><li>${icon('check')}Compare all your cards, not only ${P.FREE}</li><li>${icon('check')}Save payments and see rewards earned and missed</li><li>${icon('check')}Track each card’s monthly limit</li><li>${icon('check')}Find the next card worth getting</li></ul>
+    <p class="small mute">Free forever: your best card at every shop, comparing ${P.FREE} cards.</p>
+    <div class="field" style="margin-top:18px"><label for="pk">Have a Pro key? Paste it here</label><input id="pk" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PME-…"></div><p class="warn" id="pe" role="alert" hidden></p><button class="btn alt full" id="pu">Turn on Pro</button>`;
+  const show = () => { const p = P.PLANS.find((x) => x.m === pickM); $$('[data-m1]', d).forEach((b) => b.setAttribute('aria-checked', +b.dataset.m1 === pickM)); $('#buy').textContent = `Get ${p.name} for ₹${p.price}`; };
+  $$('[data-m1]', d).forEach((b) => b.onclick = () => { pickM = +b.dataset.m1; show(); });
+  $('.tiers', d).onkeydown = (e) => { const s = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!s) return; e.preventDefault(); const l = P.PLANS, i = (l.findIndex((x) => x.m === pickM) + s + l.length) % l.length; pickM = l[i].m; show(); $(`[data-m1="${pickM}"]`, d).focus(); };
+  $('#buy').onclick = () => paySheet(P.PLANS.find((x) => x.m === pickM));
+  $('#pu').onclick = () => useKey($('#pk').value);
+  show(); if (d.open) d.scrollTop = 0; else sheet(d);
+}
+function paySheet(p) {
+  const d = $('#plans'), G = P.SET, link = G.links[p.m];
+  const msg = `Hi! I paid ₹${p.price} for Plastic Money Edge Pro, ${p.name}.\nStart date: ${plan.next}\nPayment reference (UTR): `;
+  const pay = link || `upi://pay?pa=${encodeURIComponent(G.upi).replace('%40', '@')}&pn=${encodeURIComponent(G.payee)}&am=${p.price}&cu=INR&tn=${encodeURIComponent('Plastic Money Edge Pro ' + p.name)}`;
+  const ask = /^mailto:/.test(G.contact) ? `${G.contact}?subject=${encodeURIComponent('Pro key, ' + p.name)}&body=${encodeURIComponent(msg)}` : /wa\.me/.test(G.contact) ? `${G.contact}?text=${encodeURIComponent(msg)}` : G.contact;
+  d.innerHTML = `${top_(`${p.name}, ₹${p.price}`, 'plt')}<ol class="how3">
+    <li><b>Pay ₹${p.price}</b>${link ? `<a class="btn full" href="${esc(link)}" target="_blank" rel="noopener">Open the payment page</a>` : `<a class="btn full" href="${esc(pay)}">Pay with a UPI app</a><p class="small">Or pay to this UPI ID: <b class="sel">${esc(G.upi)}</b> <button class="link small" id="cu">Copy</button></p>`}</li>
+    <li><b>Ask for your key</b><p>Copy this message, add your payment reference, and send it to us.</p><pre class="msg">${esc(msg)}</pre><div class="pair"><button class="btn alt" id="cm">Copy message</button><a class="btn alt" href="${esc(ask)}" target="_blank" rel="noopener">Send it to us</a></div></li>
+    <li><b>Paste the key</b><p>We check the payment and reply with your Pro key. Paste it on the Pro screen.</p></li></ol><button class="link" id="bk">Back to plans</button>`;
+  const copy = (t, s) => { const no = () => toast('Couldn’t copy. Press and hold the text instead.'); try { navigator.clipboard.writeText(t).then(() => toast(s), no); } catch (e) { no(); } };
+  if ($('#cu')) $('#cu').onclick = () => copy(G.upi, 'UPI ID copied');
+  $('#cm').onclick = () => copy(msg, 'Message copied'); $('#bk').onclick = () => planSheet(); d.scrollTop = 0;
+}
+async function useKey(t) {
+  const no = (x) => { $('#pe').textContent = x; $('#pe').hidden = false; };
+  let k; try { k = await P.check(t); } catch (e) { return no('This browser can’t check the key. Open the website in Chrome or Safari and try again.'); }
+  if (!k) return no('That key isn’t right. Copy the whole key, from PME to the end.');
+  if (P.SET.blocked.includes(k.id)) return no('This key has been switched off. Message us if you think that’s a mistake.');
+  if (k.end < today()) return no(`This key ended on ${day(k.end)}.`);
+  if (!mem.keys.some((x) => x.id === k.id)) mem.keys.push(k);
+  keep(); history.back(); setTimeout(() => { draw(); toast(`Pro is on until ${day(k.end)}. Keep your key safe.`); }, 60);
+}
+// Saved keys are checked again each time the app opens
+if (P.on && mem.keys.length) Promise.all(mem.keys.map((k) => P.check(k.key))).then((l) => { if (l.every(Boolean)) return; mem.keys = l.filter(Boolean); if (!$('dialog.pop[open]')) draw(); else keep(); }).catch(() => {});
+
 $$('nav button').forEach((b) => b.onclick = () => { sec = ''; go(b.dataset.go); });
 $('#home').onclick = () => go(S.mine.length ? 'pay' : 'start');
 push({ v: view }, true); draw();
