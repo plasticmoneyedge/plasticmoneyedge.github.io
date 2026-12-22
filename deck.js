@@ -1,8 +1,8 @@
 // A stack of cards you can swipe. The front card swings out and rolls to the back.
-// KC_DECK(box, cards, { front, onFront(card), onTap(card) }) returns { roll(steps), to(id) }
+// KC_DECK(box, cards, { front, onFront(card), onTap(card), onStep(n) }) returns { roll(steps), to(id) }
 (function (root) {
   const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-  root.KC_DECK = function (box, cards, { front = 0, onFront = () => {}, onTap = () => {} } = {}) {
+  root.KC_DECK = function (box, cards, { front = 0, onFront = () => {}, onTap = () => {}, onStep = () => {} } = {}) {
     const n = cards.length; let at = Math.max(0, front) % n, busy = false;
     box.classList.add('deck', 'stand');
     box.innerHTML = cards.map((c, i) => root.KC_ART.face(c, 0, '').replace('<div class="face', `<div data-i="${i}" class="face`)).join('');
@@ -21,7 +21,7 @@
     async function roll(k, from) {
       if (busy || n < 2 || !k) return; busy = true;
       const dir = Math.sign(k), ms = Math.abs(k) > 1 ? 260 : 440; box.style.setProperty('--ms', ms + 'ms');
-      for (let i = 0; i < Math.abs(k); i++) { const p = step(dir, ms, from); from = null; if (i === Math.abs(k) - 1) onFront(cards[at]); await p; if (!box.isConnected) return; }
+      for (let i = 0; i < Math.abs(k); i++) { onStep(i); const p = step(dir, ms, from); from = null; if (i === Math.abs(k) - 1) onFront(cards[at]); await p; if (!box.isConnected) return; }
       busy = false;
     }
     let x0 = null, dx = 0, t0 = 0;

@@ -33,6 +33,27 @@ let view = S.mine.length ? 'pay' : 'start', draft = new Set(), query = '', bank 
 const toastBox = $('#toast'); // kept, because a sheet that redraws would drop it
 function toast(t) { const e = toastBox; (($('dialog.pop[open]')) || document.body).append(e); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); }
 
+// ---- sounds: made here, so there are no files to load. Each tab has its own note, and a card swishes when it rolls ----
+const sound = (() => {
+  let ac; const NOTE = { pay: 523, cards: 587, find: 659, saved: 784 };
+  const env = (g, t, top, len) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(top, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); };
+  const ring = (f, t, top, len) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; env(g, t, top, len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); };
+  return (kind, n = 0) => {
+    if (S.mute) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {});
+      const t = ac.currentTime + .01;
+      if (kind !== 'card') { const f = NOTE[kind] || 523; ring(f, t, .11, .22); ring(f * 2, t, .035, .12); return; }
+      const len = .17, b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(3200, t + len);
+      env(g, t, .13, len); s.connect(f).connect(g).connect(ac.destination); s.start(t); ring([523, 659, 784, 1047][Math.min(n, 3)], t + .1, .07, .2);
+    } catch (e) {}
+  };
+})();
+const muteBtn = () => { $('#mute').textContent = S.mute ? 'Turn sounds on' : 'Turn sounds off'; };
+$('#mute').onclick = () => { S.mute = !S.mute; save(); muteBtn(); sound('pay'); }; muteBtn();
+$('#nav').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) sound(b.dataset.go); }, true);
+
 // ---- drawings ----
 const full = (c) => c.bank + ' ' + c.name;
 const ranked = (p, a) => KC.rank(active().map(card), p, a, { opts: S.opts, log: S.log });
@@ -259,7 +280,7 @@ const ROLL = ['amazon', 'flipkart', 'swiggy', 'zepto', 'blinkit', 'myntra', 'res
 function deckUp(cs) {
   const top = ROLL.map((id) => [id, ranked(at(id), 1000)[0]]).filter(([, r]) => r.value > 0.005);
   let said = ''; const press = (id) => $$('#rollto button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.r === id));
-  const d = KC_DECK($('#deck'), cs, { front: Math.max(0, cs.findIndex((c) => c.id === front)), onTap: (c) => cardSheet(c.id), onFront: (c) => {
+  const d = KC_DECK($('#deck'), cs, { front: Math.max(0, cs.findIndex((c) => c.id === front)), onTap: (c) => cardSheet(c.id), onStep: (n) => sound('card', n), onFront: (c) => {
     front = c.id; const w = top.filter(([, r]) => r.card.id === c.id);
     $('#now').innerHTML = `<b>${esc(full(c))}</b><span>${cs.indexOf(c) + 1} of ${cs.length}. ${feeText(c)}</span>`;
     $('#wins').innerHTML = said || (!active().includes(c.id) ? 'Not compared on the free plan. Tap the card to use it instead of another.' : w.length ? `Your best card for ${w.slice(0, 3).map(([id, r]) => `${esc(place(id).name)} <b>${short(r.value / 10)}</b>`).join(', ')}${w.length > 3 ? ` and ${w.length - 3} more` : ''}` : 'Another of your cards gives the same or more at these shops.');
