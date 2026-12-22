@@ -76,7 +76,7 @@
     for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], z = Math.min(two, long / Math.max(...l.map(wide))); if (z > best.z) Object.assign(best, { l, z }); }
     return best;
   };
-  const STYLE = root.KC_STYLE || 'real';
+  const STYLE = root.KC_STYLE || 'bold'; // or 'real': lines, chip and shine
   const face = (c, mini, cls = '', style = '') => {
     const top = `<div class="face ${STYLE}${mini ? ' mini' : ''} ${cls}" style="${bg(c)};${style}" ${mini ? 'aria-hidden="true"' : ''}>`;
     if (STYLE === 'bold') {
