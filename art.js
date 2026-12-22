@@ -37,7 +37,8 @@
   const FILES = [...new Set([...Object.values(SHOWS), ...Object.values(CATPIC), ...EXTRA])];
 
   // 24x24 line icons for buttons
-  const I = { find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5', close: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', check: 'M5 12l5 5 9-10', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7' };
+  const I = { find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5', close: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', check: 'M5 12l5 5 9-10', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7',
+    shop: 'M4 11v8.5h16V11M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M9.5 19.5V15h5v4.5', wallet: 'M18 7V4.5H6a2.5 2.5 0 0 0 0 5M3.5 7v10A2.5 2.5 0 0 0 6 19.5h14.5v-10H6M20.5 12.5h-4a2 2 0 0 0 0 4h4', cards: 'M3.5 9.5h13v10h-13zM7.5 6.5v-2h13v10h-1.5M3.5 13h13', gift: 'M4.5 11.5h15v8.5h-15zM3 7.5h18v4H3zM12 7.5V20M12 7.5C8 7.5 6.5 3.5 9 3.5s3 4 3 4 .5-4 3-4 1 4-3 4' };
   const icon = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
   const SEC = { 'Shopping': 'bags', 'Quick delivery and groceries': 'basket', 'Food': 'noodles', 'Fashion and beauty': 'dress', 'Electronics': 'laptop', 'Travel': 'suitcase', 'Cabs, movies and services': 'taxi', 'Medicines': 'pill', 'Petrol pump': 'pump', 'Bills and recharge': 'bulb', 'Gold and watches': 'ring', 'Insurance, rent, fees': 'shield', 'Anything else': 'star' };
 

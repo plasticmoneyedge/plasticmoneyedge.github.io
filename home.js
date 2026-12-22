@@ -42,12 +42,12 @@ $('#belt').innerHTML = `<div>${run}</div><div aria-hidden="true">${run}</div>`;
 // ---- try it ----
 const STRIP = [...new Set([...old, 'sbi-cashback', 'hdfc-swiggy', 'axis-ace', 'hdfc-millennia', 'icici-amazon', 'axis-flipkart', 'axis-airtel', 'hdfc-tataneu', 'hsbc-live', 'hdfc-regalia-gold', 'sbi-simplyclick', 'kotak-cashback', 'idfc-millennia', 'indus-tiger', 'csb-edgeplus', 'amex-mrcc'])].map(card).filter(Boolean);
 const SHOPS = ['amazon', 'zepto', 'swiggy', 'flipkart', 'myntra', 'zomato', 'blinkit', 'uber', 'bookmyshow', 'makemytrip', 'billgpay', 'restaurant', 'supermarket', 'iocl'];
-const have = new Set(old.length ? old : ['sbi-cashback', 'hdfc-swiggy', 'axis-ace']); let shop = 'zepto', amt = 1200, was = '';
+const have = new Set(old.length ? old : ['sbi-cashback', 'hdfc-swiggy', 'axis-ace']); let shop = 'zepto', amt = 1200, was = '', lastBack = 0, lastGap = 0;
 const ctx = { opts: saved.opts || {}, log: saved.log || [] };
 $('#have').innerHTML = STRIP.map((c) => `<button data-c="${c.id}" aria-label="${esc(full(c))}">${face(c)}<span class="tick">${icon('check')}</span></button>`).join('');
 $('#where').innerHTML = SHOPS.map((id) => `<button class="sign" data-p="${id}">${tileOf(at(id))}<b>${esc(at(id).name)}</b></button>`).join('');
 $$('#have button').forEach((b) => b.onclick = () => { const c = b.dataset.c; have.has(c) ? have.delete(c) : have.add(c); answer(); year(); });
-$$('#where button').forEach((b) => b.onclick = () => { shop = b.dataset.p; answer(); });
+$$('#where button').forEach((b) => b.onclick = () => { shop = b.dataset.p; answer(); KC_MOVE.hop($('img', b)); KC_MOVE.travel($('#ans .bar2 i'), $('i', b).getBoundingClientRect(), 560); });
 $('#amt').oninput = (e) => { amt = +e.target.value; answer(); };
 const fill = (r) => r.style.setProperty('--f', (r.value - r.min) / (r.max - r.min) * 100 + '%');
 function answer() {
@@ -61,7 +61,8 @@ function answer() {
   else {
     const more = n ? b.value - n.value : 0;
     box.innerHTML = `${head}${stage(b.value / amt >= 0.03 ? 'love' : 'happy', 'This one!', b.card)}<div class="mid"><p>Pay with <b>${esc(full(b.card))}</b></p><div class="back">${inr(b.value)}</div><p class="mute">back on ${inr(amt)}</p>${n ? `<div class="more">${more > 0.005 ? `${inr(more)} more than ${esc(full(n.card))}` : `Same as ${esc(full(n.card))}`}</div>` : ''}</div>`;
-    if (was === b.card.id + shop) $$('.up,.who', box).forEach((e) => { e.style.animation = 'none'; });
+    const same = was === b.card.id + shop; if (same) $$('.up,.who', box).forEach((e) => { e.style.animation = 'none'; });
+    KC_MOVE.count($('.back', box), same ? lastBack : 0, b.value, inr, same ? 250 : 700); lastBack = b.value;
   }
   was = b ? b.card.id + shop : '';
   box.insertAdjacentHTML('beforeend', `<a class="btn full" href="app.html" id="take">${have.size ? `Continue with ${have.size === 1 ? 'this card' : `these ${have.size} cards`}` : 'Pick my cards'}</a>`);
@@ -76,8 +77,10 @@ function year() {
   const cs = [...have].map(card), sp = MIX.map(([id, s]) => [at(id), m * s / 100]), box = $('#gap');
   if (cs.length < 2) { box.innerHTML = `${buddy('sly')}<p>Pick two or more cards above, and I’ll compare.</p>`; return; }
   const get = (l) => KC.year(l, sp, { opts: ctx.opts }).rewards, ones = cs.map((c) => [c, get([c])]).sort((a, b) => b[1] - a[1]), best = Math.max(get(cs), ones[0][1]), gap = best - ones[0][1];
+  const wide = $$('dl i', box).map((e) => getComputedStyle(e).width);
   box.innerHTML = `${buddy(gap >= 500 ? 'shock' : 'happy')}<div><p>${gap >= 1 ? 'You could miss' : 'You miss nothing'}</p><strong>${inr(gap)}</strong><p>a year by using only ${esc(full(ones[0][0]))}</p></div>
     <dl><div><dt>Only that card</dt><dd>${inr(ones[0][1])}</dd><i style="width:${best ? ones[0][1] / best * 100 : 0}%"></i></div><div><dt>Best card each time</dt><dd>${inr(best)}</dd><i class="full" style="width:100%"></i></div></dl>`;
+  KC_MOVE.bars($$('dl i', box), wide); KC_MOVE.count($('strong', box), lastGap, gap, inr, 350); lastGap = gap;
 }
 $('#mon').oninput = year;
 
