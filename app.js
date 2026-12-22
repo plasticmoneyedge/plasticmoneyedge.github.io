@@ -16,7 +16,7 @@ let S = { mine: [], opts: {}, log: [], place: 'amazon', on: true, last: { on: 'a
 try { S = { ...S, ...JSON.parse(localStorage.getItem('kc.v1') || '{}') }; S.mine = S.mine.filter(card); S.log = S.log.filter((e) => card(e.card)); S.recent = S.recent.filter(place); if (!place(S.place)) S.place = 'amazon'; if (!fits(place(S.place))) S.on = !S.on; } catch (e) {}
 function save() { try { localStorage.setItem('kc.v1', JSON.stringify(S)); return true; } catch (e) { return false; } }
 // ---- plan: trial, free or Pro (see pro.js) ----
-const P = KC_PRO; let mem = { trial: null, seen: '', keys: [], auto: null, user: null }, plan;
+const P = KC_PRO; let mem = { trial: null, seen: '', keys: [], auto: null, user: null, hush: '' }, plan;
 try { mem = { ...mem, ...JSON.parse(localStorage.getItem('kc.pro') || '{}') }; } catch (e) {}
 mem.keys = mem.keys.map((k) => P.read(k)).filter(Boolean);
 function keep() {
@@ -124,7 +124,7 @@ function drawOwn() {
 const KINDS = [['shopping', 'Shopping'], ['fashion', 'Clothes or beauty'], ['electronics', 'Electronics'], ['grocery', 'Groceries'], ['food', 'Food'], ['ota', 'Travel booking'], ['hotel', 'Hotel'], ['movies', 'Movies or shows'], ['pharmacy', 'Medicines'], ['cab', 'Cab or bike'], ['utility', 'Bill'], ['other', 'Something else']];
 const SHORT = 8, TRY = 1000;
 function drawPay() {
-  app.innerHTML = `<div class="pay"><div><h2>Where are you paying?</h2>${some()}${stage('hi', 'Tell me the shop. I’ll pick the card!', null, 'wide', ['bags', 'noodles', 'plane'])}
+  app.innerHTML = `<div class="pay"><div><h2>Where are you paying?</h2>${remind() || some()}${stage('hi', 'Tell me the shop. I’ll pick the card!', null, 'wide', ['bags', 'noodles', 'plane'])}
       <div class="bar"><div class="find">${icon('find')}<input id="pq" type="search" aria-label="Website, app, shop or bill" placeholder="Any shop, app or bill" maxlength="40" autocomplete="off"></div>
       <div class="seg" role="group" aria-label="How are you paying?"><button data-m="1">Online</button><button data-m="0">In a shop</button></div></div>
       <div class="strip" id="secs" role="group" aria-label="Show one kind of place"></div>
@@ -349,6 +349,20 @@ function drawSaved() {
 }
 // ---- plans ----
 const some = () => plan.pro || S.mine.length <= P.FREE ? '' : `<p class="note">Comparing ${P.FREE} of your ${S.mine.length} cards. <button class="link" data-plan>Compare all with Pro</button></p>`;
+// A reminder on the main screen: when Pro is about to end, and after it has. "Not now" hides it for a week, or for a day in the last days.
+function remind() {
+  if (!P.on || !S.mine.length || (mem.auto && mem.auto.on) || mem.hush > today()) return '';
+  const y = P.PLANS.find((p) => p.m === 12), left = plan.kind === 'trial' ? plan.left : plan.kind === 'paid' ? Math.round((Date.parse(plan.end) - Date.parse(today())) / 864e5) + 1 : 0;
+  const yearly = `Yearly Pro is ₹${y.price}, about ₹${P.monthly(y)} a month.`, when = left === 1 ? 'today' : left === 2 ? 'tomorrow' : `in ${left} days`;
+  const t = plan.fresh ? [`Try Pro free for ${P.TRIAL} days`, 'Compare all your cards, track limits and find your next card.', 'Start free trial']
+    : plan.kind === 'free' ? ['Your Pro has ended', `Your cards and saved payments are safe. ${yearly}`, 'See yearly Pro']
+    : left <= (plan.kind === 'trial' ? 3 : 7) ? [`Your ${plan.kind === 'trial' ? 'free trial' : 'Pro'} ends ${when}`, yearly, 'Keep Pro'] : null;
+  return t ? `<div class="note up4"><b>${t[0]}</b><p>${t[1]}</p><div><button class="btn" id="yes">${t[2]}</button><button class="link" id="later">Not now</button></div></div>` : '';
+}
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'yes') { pickM = 12; planSheet(); }
+  if (e.target.id === 'later') { mem.hush = P.add(today(), plan.pro ? 1 : 7); keep(); draw(); }
+});
 function badge() {
   const b = $('.safe'); if (!P.on || !S.mine.length) { b.innerHTML = 'No card numbers.<br>No login.'; return; }
   b.innerHTML = `<button class="badge" data-plan>${plan.kind === 'paid' ? 'Pro' : plan.kind === 'trial' ? `Pro trial<br><b>${plan.left} day${plan.left > 1 ? 's' : ''} left</b>` : plan.fresh ? `Free plan<br><b>Try Pro free</b>` : 'Free plan<br><b>See Pro</b>'}</button>`;
@@ -359,7 +373,7 @@ function planSheet(why) {
   const d = $('#plans'), t = plan;
   $$('dialog.pop[open]').forEach((x) => x !== d && x.close());
   d.innerHTML = `${top_('Plastic Money Edge Pro', 'plt')}
-    ${why ? `<p class="note">${why}</p>` : ''}<p style="margin-top:0">${t.kind === 'paid' ? `<b>You have Pro until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? '' : `Buying again adds time after that date.`}` : t.kind === 'trial' ? `<b>Your free trial runs until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? 'After that, autopay takes the first payment.' : 'Nothing is charged unless you choose a plan. If you buy now, your plan starts after the trial.'}` : t.fresh ? `<b>Try Pro free for ${P.TRIAL} days.</b> Sign in to start. No payment details needed, and nothing is charged unless you choose a plan.` : '<b>Your free trial has ended.</b> Your cards and saved payments are all still here.'}</p>${P.login && !mem.user ? signBox() : ''}
+    ${why ? `<p class="note">${why}</p>` : ''}<p style="margin-top:0">${t.kind === 'paid' ? `<b>You have Pro until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? '' : `Buying again adds time after that date.`}` : t.kind === 'trial' ? `<b>Your free trial runs until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? 'After that, autopay takes the first payment.' : 'Nothing is charged unless you choose a plan. If you buy now, your plan starts after the trial.'}` : t.fresh ? `<b>Try Pro free for ${P.TRIAL} days.</b> Sign in to start. No payment details needed, and nothing is charged unless you choose a plan.` : '<b>Your Pro has ended.</b> Your cards and saved payments are all still here.'}</p>${P.login && !mem.user ? signBox() : ''}
     ${P.login && !mem.user ? '' : mem.auto && mem.auto.on ? autoBox() : `<div class="tiers" role="radiogroup" aria-label="Choose a plan">${P.PLANS.map((p) => `<button role="radio" data-m1="${p.m}" aria-checked="${p.m === pickM}"><span><b>${p.name}</b>${p.m > 1 ? `<small>₹${P.monthly(p)} a month, save ₹${P.saving(p)}</small>` : '<small>Try it for a month</small>'}</span><strong>₹${p.price}</strong></button>`).join('')}</div>
     <button class="btn full" id="buy"></button><p class="small mid" id="terms" style="padding:10px 0 0"></p>${P.login && P.once ? '<div class="mid" style="padding:0"><button class="link" id="once">Pay once instead, without autopay</button></div>' : ''}`}
     <ul class="why"><li>${icon('check')}Compare all your cards, not only ${P.FREE}</li><li>${icon('check')}Save payments and see rewards earned and missed</li><li>${icon('check')}Track each card’s monthly limit</li><li>${icon('check')}Find the next card worth getting</li></ul>
