@@ -57,10 +57,11 @@ function sheet(d) {
 }
 const top_ = (t, id) => `<div class="top"><h2 id="${id}">${t}</h2><button class="x" aria-label="Close">${icon('close')}</button></div>`;
 function draw() {
-  keep(); badge();
-  $('#nav').hidden = !S.mine.length;
+  keep(); badge(); const shut = P.lock && !plan.pro && S.mine.length > 0;
+  $('#nav').hidden = !S.mine.length || shut;
   document.body.classList.toggle('start', !S.mine.length);
   $$('nav button').forEach((b) => (b.dataset.go === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  if (shut) return drawLock();
   ({ start: drawPick, add: drawPick, own: drawOwn, pay: drawPay, cards: drawCards, find: drawFind, saved: drawSaved })[view]();
 }
 
@@ -341,19 +342,30 @@ function drawSaved() {
     : `${stage('hi', 'I’ll count your rewards here.', null, 'wide', ['trophy', 'coin', 'coin'])}<p class="lead" style="margin-top:16px">${plan.pro ? 'Nothing saved yet. After you pay, tap “I paid with this card” and your rewards add up here. It also keeps count of each card’s monthly limit.' : 'With Pro, you save each payment and your rewards add up here. It also keeps count of each card’s monthly limit.'}</p>${plan.pro ? '<button class="btn" id="topay">Find my best card</button>' : '<button class="btn" data-plan>See Pro plans</button>'}`}`;
   if ($('#topay')) $('#topay').onclick = () => go('pay');
   app.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { S.log = S.log.filter((e) => e.id !== b.dataset.del); save(); draw(); toast('Payment deleted'); });
-  if ($('#csv')) $('#csv').onclick = () => {
-    const rows = [['Date', 'Card', 'Place', 'Amount', 'Earned', 'Best card', 'Best card would earn'], ...S.log.map((e) => [e.date, full(card(e.card)), e.pn || (place(e.place) || {}).name || e.place, e.amount, e.value.toFixed(2), card(e.bestCard) ? full(card(e.bestCard)) : '', e.best.toFixed(2)])];
-    const u = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\r\n')], { type: 'text/csv' })), a = document.createElement('a');
-    a.href = u; a.download = 'plastic-money-edge-rewards.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
-  };
+  if ($('#csv')) $('#csv').onclick = csv;
+}
+function csv() {
+  const rows = [['Date', 'Card', 'Place', 'Amount', 'Earned', 'Best card', 'Best card would earn'], ...S.log.map((e) => [e.date, full(card(e.card)), e.pn || (place(e.place) || {}).name || e.place, e.amount, e.value.toFixed(2), card(e.bestCard) ? full(card(e.bestCard)) : '', e.best.toFixed(2)])];
+  const u = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\r\n')], { type: 'text/csv' })), a = document.createElement('a');
+  a.href = u; a.download = 'plastic-money-edge-rewards.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
 }
 // ---- plans ----
 const some = () => plan.pro || S.mine.length <= P.FREE ? '' : `<p class="note">Comparing ${P.FREE} of your ${S.mine.length} cards. <button class="link" data-plan>Compare all with Pro</button></p>`;
+// After the trial, or before it starts, the app shows only this
+function drawLock() {
+  const y = P.PLANS.find((p) => p.m === 12), n = S.mine.length, f = plan.fresh;
+  app.innerHTML = `<div class="shut">${stage(f ? 'love' : 'sad', f ? 'Your cards are ready!' : 'I miss you!', card(S.mine[0]), 'tall')}
+    <div><h2>${f ? `Start your ${P.TRIAL} free days` : 'Your Pro has ended'}</h2><p class="lead">${f ? `See the best of your ${n > 1 ? n + ' cards' : 'cards'} at every shop. No payment details needed.` : `Choose a plan to keep using the app. Yearly Pro is ₹${y.price}, about ₹${P.monthly(y)} a month.`}</p>
+    <button class="btn full" data-plan>${f ? 'Start free trial' : 'See plans'}</button>
+    ${f ? `<p class="small mute" style="margin-top:14px">After ${P.TRIAL} days, the app needs a plan, from ₹${P.PLANS[0].price} a month. Nothing is charged unless you choose one.</p>` : `<p class="small mute" style="margin-top:14px">Your cards${S.log.length ? ' and saved payments' : ''} are safe on this phone and come back with your plan.</p>`}
+    ${S.log.length ? '<button class="link" id="csv">Download my saved payments</button>' : ''}</div></div>`;
+  if ($('#csv')) $('#csv').onclick = csv;
+}
 // A reminder on the main screen: when Pro is about to end, and after it has. "Not now" hides it for a week, or for a day in the last days.
 function remind() {
   if (!P.on || !S.mine.length || (mem.auto && mem.auto.on) || mem.hush > today()) return '';
   const y = P.PLANS.find((p) => p.m === 12), left = plan.kind === 'trial' ? plan.left : plan.kind === 'paid' ? Math.round((Date.parse(plan.end) - Date.parse(today())) / 864e5) + 1 : 0;
-  const yearly = `Yearly Pro is ₹${y.price}, about ₹${P.monthly(y)} a month.`, when = left === 1 ? 'today' : left === 2 ? 'tomorrow' : `in ${left} days`;
+  const yearly = `${P.lock ? 'After that, the app needs a plan. ' : ''}Yearly Pro is ₹${y.price}, about ₹${P.monthly(y)} a month.`, when = left === 1 ? 'today' : left === 2 ? 'tomorrow' : `in ${left} days`;
   const t = plan.fresh ? [`Try Pro free for ${P.TRIAL} days`, 'Compare all your cards, track limits and find your next card.', 'Start free trial']
     : plan.kind === 'free' ? ['Your Pro has ended', `Your cards and saved payments are safe. ${yearly}`, 'See yearly Pro']
     : left <= (plan.kind === 'trial' ? 3 : 7) ? [`Your ${plan.kind === 'trial' ? 'free trial' : 'Pro'} ends ${when}`, yearly, 'Keep Pro'] : null;
@@ -364,8 +376,8 @@ document.addEventListener('click', (e) => {
   if (e.target.id === 'later') { mem.hush = P.add(today(), plan.pro ? 1 : 7); keep(); draw(); }
 });
 function badge() {
-  const b = $('.safe'); if (!P.on || !S.mine.length) { b.innerHTML = 'No card numbers.<br>No login.'; return; }
-  b.innerHTML = `<button class="badge" data-plan>${plan.kind === 'paid' ? 'Pro' : plan.kind === 'trial' ? `Pro trial<br><b>${plan.left} day${plan.left > 1 ? 's' : ''} left</b>` : plan.fresh ? `Free plan<br><b>Try Pro free</b>` : 'Free plan<br><b>See Pro</b>'}</button>`;
+  const b = $('.safe'); if (!P.on || !S.mine.length) { b.innerHTML = P.lock ? `No card numbers.<br>${P.TRIAL} days free.` : 'No card numbers.<br>No login.'; return; }
+  b.innerHTML = `<button class="badge" data-plan>${plan.kind === 'paid' ? 'Pro' : plan.kind === 'trial' ? `Pro trial<br><b>${plan.left} day${plan.left > 1 ? 's' : ''} left</b>` : plan.fresh ? `${P.lock ? P.TRIAL + ' days free' : 'Free plan'}<br><b>${P.lock ? 'Start now' : 'Try Pro free'}</b>` : `${P.lock ? 'Pro ended' : 'Free plan'}<br><b>${P.lock ? 'See plans' : 'See Pro'}</b>`}</button>`;
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-plan]')) planSheet(); });
 let pickM = 12;
@@ -373,11 +385,11 @@ function planSheet(why) {
   const d = $('#plans'), t = plan;
   $$('dialog.pop[open]').forEach((x) => x !== d && x.close());
   d.innerHTML = `${top_('Plastic Money Edge Pro', 'plt')}
-    ${why ? `<p class="note">${why}</p>` : ''}<p style="margin-top:0">${t.kind === 'paid' ? `<b>You have Pro until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? '' : `Buying again adds time after that date.`}` : t.kind === 'trial' ? `<b>Your free trial runs until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? 'After that, autopay takes the first payment.' : 'Nothing is charged unless you choose a plan. If you buy now, your plan starts after the trial.'}` : t.fresh ? `<b>Try Pro free for ${P.TRIAL} days.</b> Sign in to start. No payment details needed, and nothing is charged unless you choose a plan.` : '<b>Your Pro has ended.</b> Your cards and saved payments are all still here.'}</p>${P.login && !mem.user ? signBox() : ''}
+    ${why ? `<p class="note">${why}</p>` : ''}<p style="margin-top:0">${t.kind === 'paid' ? `<b>You have Pro until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? '' : `Buying again adds time after that date.`}` : t.kind === 'trial' ? `<b>Your free trial runs until ${day(t.end)}.</b> ${mem.auto && mem.auto.on ? 'After that, autopay takes the first payment.' : `Nothing is charged unless you choose a plan.${P.lock ? ' After the trial, the app needs one.' : ''} If you buy now, your plan starts after the trial.`}` : t.fresh ? `<b>Try Pro free for ${P.TRIAL} days.</b> Sign in to start. No payment details needed, and nothing is charged unless you choose a plan.` : '<b>Your Pro has ended.</b> Your cards and saved payments are all still here.'}</p>${P.login && !mem.user ? signBox() : ''}
     ${P.login && !mem.user ? '' : mem.auto && mem.auto.on ? autoBox() : `<div class="tiers" role="radiogroup" aria-label="Choose a plan">${P.PLANS.map((p) => `<button role="radio" data-m1="${p.m}" aria-checked="${p.m === pickM}"><span><b>${p.name}</b>${p.m > 1 ? `<small>₹${P.monthly(p)} a month, save ₹${P.saving(p)}</small>` : '<small>Try it for a month</small>'}</span><strong>₹${p.price}</strong></button>`).join('')}</div>
     <button class="btn full" id="buy"></button><p class="small mid" id="terms" style="padding:10px 0 0"></p>${P.login && P.once ? '<div class="mid" style="padding:0"><button class="link" id="once">Pay once instead, without autopay</button></div>' : ''}`}
-    <ul class="why"><li>${icon('check')}Compare all your cards, not only ${P.FREE}</li><li>${icon('check')}Save payments and see rewards earned and missed</li><li>${icon('check')}Track each card’s monthly limit</li><li>${icon('check')}Find the next card worth getting</li></ul>
-    <p class="small mute">Free forever: your best card at every shop, comparing ${P.FREE} cards.</p>
+    <ul class="why"><li>${icon('check')}${P.lock ? 'The best of all your cards at every shop' : `Compare all your cards, not only ${P.FREE}`}</li><li>${icon('check')}Save payments and see rewards earned and missed</li><li>${icon('check')}Track each card’s monthly limit</li><li>${icon('check')}Find the next card worth getting</li></ul>
+    ${P.lock ? '' : `<p class="small mute">Free forever: your best card at every shop, comparing ${P.FREE} cards.</p>`}
     <div class="field" style="margin-top:18px"><label for="pk">Have a Pro key? Paste it here</label><input id="pk" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PME-…"></div><p class="warn" id="pe" role="alert" hidden></p><button class="btn alt full" id="pu">Turn on Pro</button>${mem.user ? `<p class="small mute" style="margin:20px 0 0">Signed in as <b>${esc(mem.user.email)}</b></p><button class="link small" id="so">Sign out</button> <button class="link small" id="fg" style="margin-left:18px">Delete my account</button>` : ''}<p class="small mute"><a href="terms.html">Terms</a>, <a href="refund.html">refunds</a>, <a href="privacy.html">privacy</a></p>`;
   const show = () => { const p = P.PLANS.find((x) => x.m === pickM); $$('[data-m1]', d).forEach((b) => b.setAttribute('aria-checked', +b.dataset.m1 === pickM)); if (!$('#buy')) return; const a = P.login; $('#buy').textContent = a ? `Start autopay, ₹${p.price} ${p.every}` : `Get ${p.name} for ₹${p.price}`; $('#terms').textContent = a ? `₹${p.price} ${t.kind === 'free' ? 'today' : `on ${day(t.next)}`}, then ₹${p.price} ${p.every} until you cancel. Cancel here at any time.` : 'One payment. It does not renew by itself.'; };
   $$('[data-m1]', d).forEach((b) => b.onclick = () => { pickM = +b.dataset.m1; show(); });

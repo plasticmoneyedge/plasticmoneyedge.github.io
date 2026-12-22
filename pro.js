@@ -6,6 +6,7 @@
     google: '',     // the Google client ID that goes with it, ending in .apps.googleusercontent.com
     owner: { name: '', email: '', phone: '', address: '' }, // shown on the contact and policy pages. Razorpay asks for these
     upi: '',        // your UPI ID, for example name@bank
+    lock: true,     // true: after the trial, the app needs a plan. false: it falls back to a free plan that compares 3 cards
     payee: 'Plastic Money Edge',
     links: {},      // or payment page links: { 1: 'https://…', 6: 'https://…', 12: 'https://…' }
     contact: 'https://www.instagram.com/the_plasticmoney_edge/', // where buyers ask for their key: https link, https://wa.me/91… or mailto:…
@@ -14,6 +15,7 @@
   }, root.KC_SELL);
   const TRIAL = 15, FREE = 3, PLANS = [{ m: 1, name: '1 month', price: 100, every: 'every month' }, { m: 6, name: '6 months', price: 400, every: 'every 6 months' }, { m: 12, name: '12 months', price: 666, every: 'every year' }];
   const once = !!(SET.upi || PLANS.every((p) => SET.links[p.m])), login = !!(SET.auto && SET.google), on = login || once;
+  const lock = on && !!SET.lock;
   const saving = (p) => PLANS[0].price * p.m - p.price, monthly = (p) => Math.round(p.price / p.m);
 
   // Dates are plain YYYY-MM-DD text
@@ -54,6 +56,6 @@
     if (end >= now) return { pro: true, kind: 'trial', end, left: gap(now, end) + 1, next: add(end, 1) };
     return { pro: false, kind: 'free', next: now, fresh: !end };
   }
-  root.KC_PRO = { SET, TRIAL, FREE, PLANS, on, once, login, saving, monthly, add, last, read, check, make, state };
+  root.KC_PRO = { SET, TRIAL, FREE, PLANS, on, once, login, lock, saving, monthly, add, last, read, check, make, state };
   if (typeof module !== 'undefined') module.exports = root.KC_PRO;
 })(typeof window !== 'undefined' ? window : globalThis);

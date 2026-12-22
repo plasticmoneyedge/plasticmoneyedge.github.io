@@ -70,6 +70,11 @@ To switch a key off, add its 5-letter ID to `blocked` in `pro.js`, for example `
 ## Your details on the policy pages
 In `pro.js`, fill in `owner: { name: '', email: '', phone: '', address: '' }`. Everyone can see these.
 
+## After the trial: lock the app or keep a free plan
+In `pro.js`:
+- `lock: true`: without a plan, the app shows only the plans screen. The website's demo and calculators stay free.
+- `lock: false`: the app keeps working, but compares only 3 cards.
+
 ## Switch plans off
 In `pro.js`, set `auto: ''` (and `upi: ''` if you use it). Plans disappear and every feature becomes free. **Autopays that are already running keep charging**, so first cancel them in Razorpay and refund the unused days.
 
