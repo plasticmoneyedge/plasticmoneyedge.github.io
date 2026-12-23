@@ -46,7 +46,8 @@ const sound = (() => {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {});
       const t = ac.currentTime + .01;
       if (kind === 'wake') return; // phones allow sound only from a tap, so get ready during it
-      if (kind === 'ting') { ring(659, t, .055, .7); ring(988, t + .15, .05, 1); return; }
+      // A small coin: two quick metal clinks, the second a little higher and longer
+      if (kind === 'coin') { [[1976, 0, .034, .16], [2637, .085, .04, .5]].forEach(([f, d, top, len]) => { ring(f, t + d, top, len); ring(f * 1.51, t + d, top * .35, len * .5); ring(f * 2.76, t + d, top * .22, len * .28); }); return; }
       if (kind !== 'card') { const f = NOTE[kind] || 523; bar(f, t, .1); bar(f * 1.5, t + .085, .075); return; }
       const len = .17, b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(3200, t + len);
@@ -206,7 +207,7 @@ function places() {
   }
   const box = $('#places'); box.innerHTML = h;
   const pick = (id) => {
-    rung = ''; // a shop always answers with its ting, even the same one again
+    rung = ''; // a shop always answers with its coin sound, even the same one again
     S.place = id; if (!fits(place(id))) S.on = !S.on; S.last[S.on ? 'on' : 'off'] = id; S.recent = [id, ...S.recent.filter((x) => x !== id)].slice(0, 12); save();
     if (q) { $('#pq').value = ''; }
     if (wide.matches) { const y = scrollY; places(); scrollTo(0, y); answer(); $('#pay').scrollTop = 0; } else { if (q) places(); answer(); sheet($('#pay'), id); }
@@ -237,18 +238,18 @@ function answer() {
   result();
 }
 let shown = '', lastBack = 0, rung = '', soon = 0;
-// One soft ting when the reward settles on a new amount, not on every key press
-function ting(key, wait) {
+// One soft coin sound when the reward settles on a new amount, not on every key press
+function clink(key, wait) {
   if (key === rung) return; rung = key; clearTimeout(soon); if (!key || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
-  sound('wake'); soon = setTimeout(() => { const e = $('#res .back'); if (e && e.getClientRects().length) sound('ting'); }, wait);
+  sound('wake'); soon = setTimeout(() => { const e = $('#res .back'); if (e && e.getClientRects().length) sound('coin'); }, wait);
 }
 const month = () => S.log.filter((e) => e.date.startsWith(today().slice(0, 7))).reduce((s, e) => s + e.value, 0);
 function result() {
   const p = at(S.place), a = S.amount, box = $('#res');
-  if (!(a > 0)) { ting(''); shown = ''; box.innerHTML = stage('hi', 'How much is it? Type the amount.', null, 'wide', ['coin', 'sparkles', 'coin']); return; }
+  if (!(a > 0)) { clink(''); shown = ''; box.innerHTML = stage('hi', 'How much is it? Type the amount.', null, 'wide', ['coin', 'sparkles', 'coin']); return; }
   const l = ranked(p, a), w = l[0], rest = l.slice(1), c = w.card;
   if (!w.value) {
-    ting(''); shown = '';
+    clink(''); shown = '';
     box.innerHTML = `${stage('sad', 'Nothing here today.', null, 'wide', [shows(p), 'coin', shows(p)])}<div class="mid"><h2>None of your cards earns a reward here</h2><p class="mute">${p.cat === 'fuel' ? 'Pay with a card that waives the fuel surcharge. Many cards waive 1% within limits.' : 'Check for a card fee before you pay. UPI or a bank transfer may cost less.'}</p></div>${list(l, p, 'Why')}`;
     return bind();
   }
@@ -270,7 +271,7 @@ function result() {
   // The card only pops up when the answer changes, not on every key press
   const same = shown === c.id + p.id; if (same) $$('.up,.who', box).forEach((e) => { e.style.animation = 'none'; });
   KC_MOVE.count($('.back', box), same ? lastBack : 0, w.value, inr, same ? 300 : 700); if (!same) KC_MOVE.bars($$('.len i', box));
-  ting(p.id + inr(w.value), same ? 420 : 620); lastBack = w.value; shown = c.id + p.id; bind();
+  clink(p.id + inr(w.value), same ? 420 : 620); lastBack = w.value; shown = c.id + p.id; bind();
 }
 const list = (l, p, t, best) => l.length ? `<h3>${t}</h3><ul class="rows">${l.map((r) => `<li>${face(r.card, 1)}<div class="g"><b>${esc(full(r.card))}</b><span>${reason(r, p)}</span>${best ? `<div class="len"><i style="width:${r.value / best * 100}%"></i></div>` : ''}</div><div class="v">${inr(r.value)}<br><button class="link small" style="padding:0" data-log="${r.card.id}" aria-label="I paid with ${esc(full(r.card))}">I used this</button></div></li>`).join('')}</ul>` : '';
 function bind() {
