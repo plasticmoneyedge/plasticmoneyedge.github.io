@@ -97,22 +97,12 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 
 /* the shop under the pile is a button: it shows the next example */
 button.wish{border:0;text-align:left;width:calc(100% - 28px);cursor:pointer}button.wish>div{flex:1}button.wish>.ic{color:var(--mute);flex:none}
-/* the phone that shows the three steps */
-.demo{display:grid;gap:30px;margin-top:24px;justify-items:center}#story{--k:1;position:relative;width:calc(270px*var(--k) + 18px);height:calc(480px*var(--k) + 18px);border:9px solid #1a0f33;border-radius:44px;background:var(--bg);box-shadow:0 30px 44px -26px #0a0220}
-.sc{position:absolute;left:0;top:0;width:270px;height:480px;overflow:hidden;border-radius:calc(35px/var(--k));transform:scale(var(--k));transform-origin:0 0;color:var(--ink)}
-.sc>*,.tl{position:absolute;left:0;top:0;transform-origin:0 0}.sc .st{position:absolute;left:20px;top:26px;font-size:22px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
-.sc .s2 .st{max-width:230px}.sc .s1,.sc .s2,.sc .s3{width:270px;height:0}.sb{position:absolute;left:18px;top:70px;width:234px;height:48px;border:2px solid var(--deep);border-radius:14px;background:var(--card);display:flex;align-items:center;gap:9px;padding:0 13px;font-size:16px}.sb .ic{width:20px;height:20px;color:var(--mute)}.sb u{width:2px;height:22px;background:var(--deep);margin-left:-7px}
-.tl{width:66px;text-align:center}.tl i{--s:66px}.tl b{display:block;font-size:13.5px;line-height:1;margin-top:8px;font-weight:600}
-.sc .fl{inset:0;background:linear-gradient(180deg,#fff0,#ff8fc84d),var(--t)}.sc .s3{color:#3d0f33}.sc .s3 .am{position:absolute;left:20px;top:53px;font-size:16px;font-weight:600;white-space:nowrap}
-.sc .big{width:48px;height:48px}.sc .big img{width:100%;filter:drop-shadow(0 5px 5px #0005)}.sc .co{width:36px;height:36px}
-.sc .rs{width:270px;top:282px;text-align:center;color:#3d0f33}.sc .rs b{display:block;font-size:62px;line-height:.95;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.sc .rs span{font-size:14px;font-weight:600}
-.sc .face{width:200px;box-shadow:0 10px 18px -10px #000a}.sc em{width:72px;text-align:center;font-style:normal;font-weight:700;font-size:14px;color:#3d0f33}
-.sc .tap{width:34px;height:34px;border-radius:50%;background:#ffffffb8;border:3px solid #2a1a4acc;transform-origin:50% 50%;box-shadow:0 3px 9px #0005}
-#hold{position:absolute;right:-9px;bottom:-9px;translate:32% 0;width:48px;height:48px;border-radius:50%;border:0;background:var(--win);color:var(--winInk);display:grid;place-items:center;padding:0;z-index:3;box-shadow:0 6px 14px -4px #0007}
-#steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:100%}#steps button{position:relative;display:block;width:100%;text-align:left;border:0;border-radius:20px;background:#ffffff14;color:#fff;padding:14px 18px 17px;overflow:hidden;transition:background .3s}#steps [aria-current]{background:#ffffff2e}
-#steps b{display:block;font-size:19px;line-height:1.15}#steps span{display:block;margin-top:4px;font-size:15.5px;line-height:1.32;color:#ffffffde}#steps i{position:absolute;left:0;bottom:0;width:100%;height:4px;background:var(--win);transform:scaleX(0);transform-origin:0 0}
+/* the film beside the three steps */
+.demo{display:grid;gap:24px;margin-top:24px;justify-items:center}#story{position:relative;width:min(100%,290px)}#story video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:30px;background:#f6e2bd;box-shadow:0 30px 44px -26px #0a0220}
+#story .ctl{display:flex;justify-content:center;gap:10px;margin-top:14px}#story button{display:inline-flex;align-items:center;gap:6px;min-width:44px;height:44px;padding:0 10px;border:0;border-radius:22px;background:#1a0f33;color:#fff;font-size:15px;font-weight:700}#story button .ic{width:22px;height:22px}#loud{padding-right:14px!important}
+#steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:8px;width:100%}#steps li{counter-increment:s;position:relative;border-radius:20px;background:#ffffff1c;padding:12px 18px 14px 62px}#steps li:before{content:counter(s);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--win);color:#2a1a4a;font-size:18px;font-weight:800}
+#steps b{display:block;font-size:19px;line-height:1.15}#steps span{display:block;margin-top:4px;font-size:15.5px;line-height:1.32;color:#ffffffde}
 .p-how{--ring:#ffd05c}.p-how button:focus-visible{outline:3px solid var(--win);outline-offset:3px}
-@media(min-width:760px){.demo{grid-template-columns:auto minmax(0,1fr);gap:64px;align-items:center}#steps{gap:14px;max-width:520px}#steps button{padding:20px 24px 23px}#steps b{font-size:24px}#steps span{font-size:17px}}
-@media(min-width:1000px){#story{--k:1.14}}
-@media(max-width:350px){#hold{translate:8% 0}}
-@media(max-width:759px){.p-how{padding-bottom:62px}.demo{gap:24px}#steps button{padding:12px 18px 14px}#steps:has([aria-current]) button:not([aria-current]) span{display:none}#steps [aria-current] span{min-height:62px}}
+@media(min-width:760px){.demo{grid-template-columns:auto minmax(0,1fr);gap:48px;align-items:center}#story{width:300px}#steps{gap:14px;max-width:520px}#steps li{padding:18px 22px 20px 70px}#steps li:before{left:20px;top:18px}#steps b{font-size:23px}#steps span{font-size:17px}}
+@media(min-width:1000px){.demo{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:36px}#story{width:100%}#story video{aspect-ratio:16/9}#story .ctl{position:absolute;left:18px;bottom:18px;margin:0}}
+@media(max-width:759px){.p-how{padding-bottom:62px}}
