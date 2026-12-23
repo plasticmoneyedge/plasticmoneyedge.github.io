@@ -38,15 +38,17 @@ const sound = (() => {
   let ac; const NOTE = { pay: 523, cards: 587, find: 659, saved: 784 };
   const env = (g, t, top, len) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(top, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); };
   const ring = (f, t, top, len) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; env(g, t, top, len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); };
+  // A wooden bar being struck: a long low note with short bright ones on top
+  const bar = (f, t, top) => { ring(f, t, top, .55); ring(f * 3.93, t, top * .3, .11); ring(f * 9.2, t, top * .08, .035); };
   return (kind, n = 0) => {
     if (S.mute) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {});
       const t = ac.currentTime + .01;
-      if (kind !== 'card') { const f = NOTE[kind] || 523; ring(f, t, .11, .22); ring(f * 2, t, .035, .12); return; }
+      if (kind !== 'card') { const f = NOTE[kind] || 523; bar(f, t, .1); bar(f * 1.5, t + .085, .075); return; }
       const len = .17, b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(3200, t + len);
-      env(g, t, .13, len); s.connect(f).connect(g).connect(ac.destination); s.start(t); ring([523, 659, 784, 1047][Math.min(n, 3)], t + .1, .07, .2);
+      env(g, t, .13, len); s.connect(f).connect(g).connect(ac.destination); s.start(t); bar([523, 587, 659, 784, 880][n % 5], t + .1, .06);
     } catch (e) {}
   };
 })();
@@ -187,7 +189,7 @@ function places() {
   let h = '';
   if (q) {
     // Searching looks at both sides. Tapping a result flips the switch if needed.
-    const l = [...S.sites, ...PLACES].filter((p) => (p.name + ' ' + CATS[p.cat]).toLowerCase().includes(q));
+    const l = [...S.sites, ...PLACES].filter((p) => (p.name + ' ' + CATS[p.cat] + ' ' + (p.also || '')).toLowerCase().includes(q));
     if (l.length) h += '<div style="height:16px"></div>' + signs(l);
     if (!l.some((p) => p.name.toLowerCase() === q)) h += `<div class="ask">${l.length ? 'Not the one?' : 'Not in our list, but you can still use it.'} What does “${esc(raw)}” sell?</div><div class="chips">${KINDS.map(([k, n]) => `<button data-k="${k}">${pic(CATPIC[k])}${n}</button>`).join('')}</div>`;
   } else {
@@ -225,7 +227,7 @@ function reason(r, p) {
 }
 function answer() {
   const p = at(S.place);
-  $('#pay').innerHTML = `${top_(`<i style="--t:${tile(p)}" aria-hidden="true">${pic(shows(p))}</i>${esc(label(p))}`, 'pt')}<label for="amt" class="small">How much are you paying?</label><div class="amt" style="margin-top:4px"><span>₹</span><input id="amt" type="number" inputmode="decimal" min="1" step="any" value="${S.amount || ''}"></div>
+  $('#pay').innerHTML = `${top_(`<i style="--t:${tile(p)}" aria-hidden="true">${pic(shows(p))}</i><span>${esc(label(p))}</span>`, 'pt')}<label for="amt" class="small">How much are you paying?</label><div class="amt" style="margin-top:4px"><span>₹</span><input id="amt" type="number" inputmode="decimal" min="1" step="any" value="${S.amount || ''}"></div>
     <div class="quick">${[500, 1000, 2000, 5000].map((n) => `<button data-n="${n}">${inr(n)}</button>`).join('')}</div><div id="res" aria-live="polite"></div>`;
   $('#amt').oninput = (e) => { S.amount = Math.max(0, +e.target.value || 0); save(); result(); };
   $$('[data-n]').forEach((b) => b.onclick = () => { S.amount = +b.dataset.n; $('#amt').value = S.amount; save(); result(); });
@@ -243,7 +245,8 @@ function result() {
     return bind();
   }
   const next = rest[0], diff = next ? w.value - next.value : 0, why = [reason(w, p) + '.'];
-  if (c.pv) why.push(`Paid as points, counted at ₹${(S.opts[c.id] || {}).pv ?? c.pv} each. ${c.pvNote ? esc(c.pvNote) : ''}`);
+  if (w.cash) why.push('Paid as cashback on your bill.');
+  else if (c.pv) why.push(`Paid as points, counted at ₹${(S.opts[c.id] || {}).pv ?? c.pv} each. ${c.pvNote ? esc(c.pvNote) : ''}`);
   if (w.cap != null) why.push(`${inr(Math.max(0, w.capLeft - w.special))} of the ${inr(w.cap)} ${per(w) === 'quarter' ? 'quarterly' : 'monthly'} limit left after this.`);
   if (w.note) why.push(esc(w.note));
   const back = w.value / a * 100, mood = back >= 3 ? 'love' : back >= 1 ? 'happy' : 'sly';

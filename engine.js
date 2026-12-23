@@ -52,7 +52,7 @@
     let full = rule.slabs ? slabbed(rule, amount, pv, o.spent || 0) : raw(rule, amount, pv);
     if (rule.tx) full = Math.min(full, rule.tx * (rule.pct != null ? 1 : pv));
     out.rate = rule.slabs ? full / amount * 100 : rateOf(rule, pv);
-    out.note = rule.note || '';
+    out.note = rule.note || ''; if (rule.cash) out.cash = true; // real cashback on a card that otherwise gives points
     if (tooSmall) out.min = tooSmall.min;
     if (rule === card.base) return { ...out, value: full, base: full, why: tooSmall ? 'min' : 'base' };
 

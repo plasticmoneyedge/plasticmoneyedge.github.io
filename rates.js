@@ -51,11 +51,11 @@
     ['Bills and recharge', [['bill', 'Bills on the company site', 'utility', 1], ['billgpay', 'Bills on Google Pay', 'utility', 1], ['billphonepe', 'Bills or recharge on PhonePe', 'utility', 1], ['billpaytm', 'Bills on Paytm', 'utility', 1],
       ['billcred', 'Bills on CRED', 'utility', 1], ['billairtel', 'Bills on Airtel Thanks', 'utility', 1], ['recharge', 'Mobile recharge', 'telecom', 1], ['recgpay', 'Recharge on Google Pay', 'telecom', 1],
       ['recairtel', 'Airtel recharge on Airtel Thanks', 'telecom', 1]]],
-    ['Gold and watches', [['tanishq', 'Tanishq', 'jewellery', 2], ['caratlane', 'CaratLane', 'jewellery', 2], ['titan', 'Titan, Fastrack or Sonata', 'other', 2], ['jeweller', 'Jewellery shop', 'jewellery', 0]]],
+    ['Gold and watches', [['tanishq', 'Tanishq', 'jewellery', 2], ['caratlane', 'CaratLane by Tata', 'jewellery', 2, 'carat lane caratlene karatlane diamond gold ring'], ['titan', 'Titan, Fastrack or Sonata', 'other', 2], ['jeweller', 'Jewellery shop', 'jewellery', 0]]],
     ['Insurance, rent, fees', [['insurance', 'Insurance premium', 'insurance', 1], ['rent', 'Rent', 'rent', 1], ['school', 'School or college fees', 'education', 2], ['tax', 'Tax or government', 'govt', 2], ['wallet', 'Wallet load', 'wallet', 1]]],
     ['Anything else', [['online', 'Any other website or app', 'other', 1], ['shop', 'Any other shop', 'other', 0]]],
   ];
-  const PLACES = SECTIONS.flatMap(([sec, l]) => l.map(([id, name, cat, where]) => ({ id, name, cat, sec, where, online: where !== 0 })));
+  const PLACES = SECTIONS.flatMap(([sec, l]) => l.map(([id, name, cat, where, also]) => ({ id, name, cat, sec, where, online: where !== 0, ...(also ? { also } : {}) })));
 
   const AX = 'https://www.axis.bank.in/cards/credit-card/', SB = 'https://www.sbicard.com/en/personal/credit-cards/',
     IC = 'https://www.icici.bank.in/personal-banking/cards/credit-card/', HD = 'https://www.hdfc.bank.in/credit-cards/';
@@ -63,6 +63,8 @@
   const KO = 'https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/', IN = 'https://www.indusind.bank.in/in/en/personal/cards/credit-card/',
     RB = 'https://www.rbl.bank.in/personal-banking/cards/credit-cards/', ID = 'https://www.idfcfirst.bank.in/credit-card/', AM = 'https://www.americanexpress.com/in/benefits/', AU = 'https://www.au.bank.in/personal-banking/credit-cards/';
   const KONONE = ['utility', 'telecom', 'insurance', 'education', 'govt', 'rent', 'fuel', 'wallet'], RBNONE = ['fuel', 'insurance', 'education', 'wallet', 'govt', 'rent'], BASIC = ['fuel', 'wallet', 'rent', 'govt'];
+  // HDFC's own list of Tata brands (14 Nov 2025). CaratLane is not on it. bigbasket sits under the grocery limit
+  const HTATA = ['tataneu', 'croma', 'tata1mg', 'airindia', 'tatacliq', 'taj', 'westside', 'cultfit', 'titan', 'tanishq'];
   const TATA = ['tataneu', 'airindia', 'bigbasket', 'tatacliq', 'taj', 'tata1mg', 'titan', 'tanishq', 'croma', 'westside'], TRIP = ['flight', 'hotel', 'ota'];
   const NOVAL = 'We didn’t find a rupee value on the bank’s page, so this is a careful guess. Change it in My cards.', CHIP = 'A BluChip’s value changes with the flight. We count ₹0.50. Change it in My cards.';
   const CODED = 'Only if the bank sees the payment as this category.';
@@ -105,7 +107,7 @@
         { grp: 'one', pct: 1, cap: 500, min: 100 }], base: { pct: 1 } },
     { id: 'hdfc-tataneu', bank: 'HDFC Bank', name: 'Tata Neu Infinity', col: ['#3b0764', '#db2777'], seen: 'search', url: HD + 'tata-neu-infinity-hdfc-bank-credit-card',
       fee: 1499, waive: 300000, none: ['fuel', 'wallet', 'rent', 'govt'],
-      rules: [{ grp: 'tata', places: ['tataneu', 'croma'], pct: 5, note: 'Paid as NeuCoins.' }, { grp: 'groc', cats: ['grocery'], pct: 1.5, cap: 2000 },
+      rules: [{ grp: 'tata', places: HTATA, pct: 5, note: 'Paid as NeuCoins.' }, { grp: 'groc', places: ['bigbasket'], pct: 5, cap: 2000, note: 'Paid as NeuCoins.' }, { grp: 'groc', cats: ['grocery'], pct: 1.5, cap: 2000 },
         { grp: 'util', cats: ['utility'], pct: 1.5, cap: 2000 }, { grp: 'tel', cats: ['telecom'], pct: 1.5, cap: 2000 },
         { grp: 'ins', cats: ['insurance'], pct: 1.5, cap: 2000 }], base: { pct: 1.5 } },
     { id: 'hdfc-regalia-gold', bank: 'HDFC Bank', name: 'Regalia Gold', col: ['#78550d', '#e2b94f'], seen: 'search', url: HD + 'regalia-gold-credit-card',
@@ -236,8 +238,8 @@
       rules: [{ grp: 'paytm', places: ['billpaytm'], pct: 2 }], base: { pct: 1 } },
     { id: 'sbi-titan', bank: 'SBI Card', name: 'Titan', col: ['#292524', '#d6b36a'], seen: 'page', url: SB + 'titan-sbi-card.html',
       fee: 2999, pv: 0.25, none: ['fuel', 'wallet', 'rent', 'utility', 'telecom'],
-      rules: [{ grp: 'titan', places: ['titan'], online: false, pct: 7.5, cap: 10000, capPer: 'quarter' },
-        { grp: 'carat', places: ['caratlane'], online: false, pct: 5, cap: 10000, capPer: 'quarter' },
+      rules: [{ grp: 'titan', places: ['titan'], cash: true, pct: 7.5, cap: 10000, capPer: 'quarter' },
+        { grp: 'carat', places: ['caratlane'], cash: true, pct: 5, cap: 10000, capPer: 'quarter' },
         { grp: 'tanishq', places: ['tanishq'], online: false, pct: 3, cap: 25000, capPer: 'quarter', note: 'Paid as gift vouchers.' }], base: { pts: 6, per: 100 } },
     { id: 'sbi-landmark', bank: 'SBI Card', name: 'Landmark', col: ['#9f1239', '#fda4af'], seen: 'page', url: SB + 'landmark-sbi-card.html',
       fee: 499, pv: 0.25, none: BASIC,
@@ -253,7 +255,7 @@
     // ---- HDFC Bank, more cards ----
     { id: 'hdfc-tataneu-plus', bank: 'HDFC Bank', name: 'Tata Neu Plus', col: ['#7e22ce', '#f472b6'], seen: 'search', url: 'https://www.hdfc.bank.in/credit-cards',
       fee: 499, waive: 100000, none: BASIC,
-      rules: [{ grp: 'tata', places: ['tataneu', 'croma'], pct: 2, note: 'Paid as NeuCoins.' }], base: { pct: 1 } },
+      rules: [{ grp: 'tata', places: HTATA, pct: 2, note: 'Paid as NeuCoins.' }, { grp: 'groc', places: ['bigbasket'], pct: 2, cap: 2000, note: 'Paid as NeuCoins.' }], base: { pct: 1 } },
     { id: 'hdfc-swiggy-ornge', bank: 'HDFC Bank', name: 'Swiggy Ornge', col: ['#f97316', '#fed7aa'], seen: 'search', url: HD + 'swiggy-ornge-hdfc-bank-credit-card',
       none: ['fuel', 'wallet', 'rent', 'govt', 'jewellery'],
       rules: [{ grp: 'swiggy', places: ['swiggy', 'instamart'], pct: 5, cap: 1500 },

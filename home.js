@@ -61,13 +61,13 @@ $('#wish').onclick = () => { if (calm.matches) { turn++; tell(); pose(); return;
 tell(); pose(); if ('IntersectionObserver' in window) new IntersectionObserver((l) => { shown = l[0].isIntersecting; start(); }, { threshold: 0.2 }).observe($('#show')); document.addEventListener('visibilitychange', start);
 
 // ---- moving belt of shops ----
-const BELT = ['amazon', 'swiggy', 'zepto', 'flipkart', 'uber', 'myntra', 'blinkit', 'iocl', 'makemytrip', 'zomato', 'bookmyshow', 'nykaa', 'bigbasket', 'irctc', 'tanishq', 'croma'].map((i) => PLACES.find((p) => p.id === i)).filter(Boolean);
+const BELT = ['amazon', 'swiggy', 'zepto', 'flipkart', 'uber', 'myntra', 'blinkit', 'iocl', 'makemytrip', 'zomato', 'bookmyshow', 'nykaa', 'bigbasket', 'irctc', 'caratlane', 'tanishq', 'croma'].map((i) => PLACES.find((p) => p.id === i)).filter(Boolean);
 const run = BELT.map((p) => `<span>${tileOf(p)}${esc(p.name)}</span>`).join('');
 $('#belt').innerHTML = `<div>${run}</div><div aria-hidden="true">${run}</div>`;
 
 // ---- try it ----
 const STRIP = [...new Set([...old, 'sbi-cashback', 'hdfc-swiggy', 'axis-ace', 'hdfc-millennia', 'icici-amazon', 'axis-flipkart', 'axis-airtel', 'hdfc-tataneu', 'hsbc-live', 'hdfc-regalia-gold', 'sbi-simplyclick', 'kotak-cashback', 'idfc-millennia', 'indus-tiger', 'csb-edgeplus', 'amex-mrcc'])].map(card).filter(Boolean);
-const SHOPS = ['amazon', 'zepto', 'swiggy', 'flipkart', 'myntra', 'zomato', 'blinkit', 'uber', 'bookmyshow', 'makemytrip', 'billgpay', 'restaurant', 'supermarket', 'iocl'];
+const SHOPS = ['amazon', 'zepto', 'swiggy', 'flipkart', 'myntra', 'caratlane', 'zomato', 'blinkit', 'uber', 'bookmyshow', 'makemytrip', 'billgpay', 'restaurant', 'supermarket', 'iocl'];
 const have = new Set(old.length ? old : ['sbi-cashback', 'hdfc-swiggy', 'axis-ace']); let shop = 'zepto', amt = 1200, was = '', lastBack = 0, lastGap = 0;
 const ctx = { opts: saved.opts || {}, log: saved.log || [] };
 $('#have').innerHTML = STRIP.map((c) => `<button data-c="${c.id}" aria-label="${esc(full(c))}">${face(c)}<span class="tick">${icon('check')}</span></button>`).join('');
