@@ -172,6 +172,24 @@ footer{color:var(--mute);font-size:15px;border-top:1px solid var(--line);margin-
 .fly{position:fixed;width:34px;height:34px;z-index:20;pointer-events:none}.fly img{width:100%;height:100%;display:block}.earned,.loss{font-variant-numeric:tabular-nums}
 .stage .bit{animation:bob 3.4s ease-in-out infinite alternate}.stage .b1{animation-delay:-1.3s}.stage .b2{animation-delay:-2.4s}@keyframes bob{from{translate:0 4px}to{translate:0 -7px}}
 .split i{transform-origin:0 50%;animation:grow .7s cubic-bezier(.2,.9,.3,1) both}@keyframes grow{from{transform:scaleX(0)}}
+/* tap and pay: the answer sheet's little film. The machine is a picture; screen, bill, cards and coins are drawn live on top */
+.till{position:relative;height:438px;border-radius:28px;overflow:hidden;isolation:isolate;color:#2a1a4a;background:radial-gradient(85% 52% at 50% 56%,#fffdf8,#fbeed6 58%,#efd5a8);contain:content}
+.till .scn{position:absolute;left:50%;top:0;width:330px;height:460px;margin-left:-165px}.till .scn>*{position:absolute}
+.till .mach{left:0;top:0;width:330px;height:460px;z-index:1;pointer-events:none;max-width:none}
+.till .ttl{left:0;right:0;top:12px;text-align:center;font-weight:800;font-size:19px;line-height:1.1;letter-spacing:-.015em;color:#5a2bd0;z-index:6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.till .kk{color:#2a1a4a;opacity:0}
+.till .scr{left:0;top:0;width:212px;height:460px;border-radius:17px;overflow:hidden;transform-origin:0 0;transform:matrix3d(0.526643,0.0407938,0,0.000118365,-0.0080698,0.510434,0,-2.40656e-05,0,0,1,0,113.78,159.18,0,1);z-index:2;color:#fff;text-align:center;background:linear-gradient(#7440f2,#3d1899)}
+.till .scr>*{position:absolute;left:0;right:0}.till .due{top:54px;font-weight:600;font-size:18px;color:#e6dcff}.till .due b{display:block;font-weight:800;font-size:var(--z);line-height:1.05;letter-spacing:-.05em;color:#fff}
+.till .pad{left:14px!important;right:14px!important;top:170px;height:222px;border-radius:20px;background:#fff;color:#2a1a4a;font-weight:800;font-size:25px;letter-spacing:-.03em}.till .pad i{display:grid;place-items:center;width:104px;height:104px;margin:22px auto 14px;border-radius:50%;background:radial-gradient(#dccbff 49%,#efe7ff 50%)}.till .pad svg{width:50px;height:50px}.till .pad path{stroke:#5a2bd0}
+.till .ok{inset:0!important;background:linear-gradient(#18c088,#057254);clip-path:circle(150% at 60% 55%)}.till .ok svg{display:block;width:100px;height:100px;margin:44px auto 14px;border-radius:50%;background:#fff;box-shadow:0 0 0 11px #ffffff30}.till .ok path{fill:none;stroke:#0b8f66;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80}
+.till .ok b{display:block;font-weight:800;font-size:56px;line-height:1;letter-spacing:-.04em}.till .ok span{font-weight:700;font-size:26px;color:#d3ffee}
+.till .scr .gl{inset:0!important;background:linear-gradient(200deg,#ffffff30,#ffffff0a 46%,#0000 46.3%)}
+.till .slot{left:0;top:0;width:200px;height:224px;transform-origin:0 0;transform:matrix3d(0.516334,0.0400442,0,0.000116086,-0.00860298,0.519386,0,5.13477e-05,0,0,1,0,116.51,35.13,0,1);overflow:hidden;z-index:2}.till .slot.off{overflow:visible}
+.till .rec{height:236px;padding:19px 8px 0;text-align:center;color:#0d3b33;background:linear-gradient(90deg,#edf2f0,#fff 10%,#fff 90%,#e8eeeb);clip-path:polygon(0% 0px,5% 4px,10% 0px,15% 4px,20% 0px,25% 4px,30% 0px,35% 4px,40% 0px,45% 4px,50% 0px,55% 4px,60% 0px,65% 4px,70% 0px,75% 4px,80% 0px,85% 4px,90% 0px,95% 4px,100% 0px,100% 100%,0 100%);line-height:1.1;font-weight:700;font-size:15px}
+.till .rec small{display:block;font-size:15px;color:#4d6f67}.till .rec b{display:block;font-weight:800;font-size:21px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.till .rec hr{border:0;border-top:2px dashed #0d3b3355;margin:8px 6px 9px}.till .rec strong{display:block;font-weight:800;font-size:var(--z);line-height:.95;letter-spacing:-.05em;color:#057a57;margin-bottom:5px;font-variant-numeric:tabular-nums}
+.till .rec em{display:block;font-style:normal;font-weight:800;font-size:17px;letter-spacing:-.02em;background:#ffcd4d;color:#3d2600;border-radius:13px;padding:5px 4px;margin-top:8px;white-space:nowrap}
+.till .rip{left:101px;top:215px;width:130px;height:130px;border-radius:50%;border:4px solid #17c98e;z-index:3;opacity:0}
+.till .win,.till .oth{width:100px}.till .face{border-radius:11px}.till .win{left:178px;top:270px;z-index:5;rotate:8deg;filter:drop-shadow(10px 14px 10px #4a2c1048)}.till .win .chip{position:absolute;top:19%;left:9%;width:25%;z-index:2;filter:sepia(1) saturate(3) hue-rotate(-8deg)}.till .win .bold u{left:auto;right:9%}
+.till .oth{top:404px;z-index:4}.till .cn{width:26px;z-index:1;opacity:0}.till .cn img{display:block;width:100%}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 /* plans */

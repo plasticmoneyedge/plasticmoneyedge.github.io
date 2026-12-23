@@ -244,7 +244,7 @@ function answer() {
   $$('[data-n]').forEach((b) => b.onclick = () => { S.amount = +b.dataset.n; $('#amt').value = S.amount; save(); result(); });
   result();
 }
-let shown = '', lastBack = 0, rung = '', soon = 0;
+let shown = '', lastBack = 0, rung = '', soon = 0, tapped = '', again = 0;
 // One soft coin sound when the reward settles on a new amount, not on every key press
 function clink(key, wait) {
   if (key === rung) return; rung = key; clearTimeout(soon); if (!key || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
@@ -265,9 +265,9 @@ function result() {
   else if (c.pv) why.push(`Paid as points, counted at ₹${(S.opts[c.id] || {}).pv ?? c.pv} each. ${c.pvNote ? esc(c.pvNote) : ''}`);
   if (w.cap != null) why.push(`${inr(Math.max(0, w.capLeft - w.special))} of the ${inr(w.cap)} ${per(w) === 'quarter' ? 'quarterly' : 'monthly'} limit left after this.`);
   if (w.note) why.push(esc(w.note));
-  const back = w.value / a * 100, mood = back >= 3 ? 'love' : back >= 1 ? 'happy' : 'sly';
-  box.innerHTML = `${stage(mood, { love: 'This one!', happy: 'Use this one.', sly: 'Small, but it’s your best.' }[mood], c)}
-    <div class="mid"><p>Pay with <b>${esc(full(c))}</b></p><div class="back">${inr(w.value)}</div><p>back on ${inr(a)}</p>
+  const back = w.value / a * 100, same = shown === c.id + p.id;
+  box.innerHTML = `${KC_TILL.html(c, a, w.value, diff, rest.map((r) => r.card))}
+    <div class="mid"><p>Pay with <b>${esc(full(c))}</b></p><div class="back">${inr(w.value)}</div><p>back on ${inr(a)}</p>${back < 1 ? '<p class="mute">Small, but it’s your best.</p>' : ''}
       ${diff >= 1 ? `<div class="more">${inr(diff)} more than your next best card</div>` : next ? '<div class="more">Same as your next best card</div>' : ''}</div>
     <ul class="why">${why.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul>
     ${month() ? `<div class="jar">${pic('coin')}<span>Earned this month</span><b>${inr(month())}</b></div>` : ''}
@@ -275,10 +275,11 @@ function result() {
     <p class="small mute" style="margin:14px 0 0">An estimate. The final reward depends on the shop’s merchant code (MCC) and your bank. <a href="disclaimer.html">Disclaimer</a></p>
     ${c.seen === 'search' ? `<div class="warn">We couldn’t open ${esc(c.bank)}’s page ourselves to check this rate. <a href="${c.url}" target="_blank" rel="noopener">See it on the bank’s site</a>.</div>` : ''}
     ${rest.length ? list(rest, p, 'Your other cards', w.value) : '<p class="mute" style="margin-top:16px">Add another card to compare. <button class="link" data-add>Add cards</button></p>'}`;
-  // The card only pops up when the answer changes, not on every key press
-  const same = shown === c.id + p.id; if (same) $$('.up,.who', box).forEach((e) => { e.style.animation = 'none'; });
+  // The film runs when the answer changes. While an amount is being typed the picture just keeps up, then the card taps again
+  const key = p.id + inr(w.value) + a, till = $('.till', box), was = tapped; tapped = key; clearTimeout(again);
+  if (!same) clink(key, KC_TILL.play(till) || 620); else if (was !== key) again = setTimeout(() => { if (till.isConnected) clink(key, KC_TILL.play(till, 1) || 420); }, 450);
   KC_MOVE.count($('.back', box), same ? lastBack : 0, w.value, inr, same ? 300 : 700); if (!same) KC_MOVE.bars($$('.len i', box));
-  clink(p.id + inr(w.value), same ? 420 : 620); lastBack = w.value; shown = c.id + p.id; bind();
+  lastBack = w.value; shown = c.id + p.id; bind();
 }
 const list = (l, p, t, best) => l.length ? `<h3>${t}</h3><ul class="rows">${l.map((r) => `<li>${face(r.card, 1)}<div class="g"><b>${esc(full(r.card))}</b><span>${reason(r, p)}</span>${best ? `<div class="len"><i style="width:${r.value / best * 100}%"></i></div>` : ''}</div><div class="v">${inr(r.value)}<br><button class="link small" style="padding:0" data-log="${r.card.id}" aria-label="I paid with ${esc(full(r.card))}">I used this</button></div></li>`).join('')}</ul>` : '';
 function bind() {
