@@ -23,6 +23,8 @@
   }
 
   function matches(r, place, opts) {
+    // “All online spends” often leaves gift cards out, so only a rate that names them counts
+    if (place.cat === 'gift' && !r.places && !(r.cats || []).includes('gift')) return false;
     if (r.places && !r.places.includes(place.id)) return false;
     if (r.cats && !r.cats.includes(place.cat)) return false;
     if (r.online != null && r.online !== place.online) return false;
@@ -35,6 +37,7 @@
     const pv = o.pv != null ? o.pv : (card.pv || 1);
     const out = { card, value: 0, special: 0, base: 0, rate: 0, grp: '', cap: null, capLeft: null, capPer: 'month', why: '', note: '' };
     if (!(amount > 0)) return out;
+    if (place.bank && card.bank !== place.bank) return { ...out, why: 'bank' };
     let tooSmall = null;
     // A rate for a named place beats the no-reward list (ACE pays on bills through Google Pay)
     let rule = card.rules.find((r) => {
@@ -54,6 +57,7 @@
     out.rate = rule.slabs ? full / amount * 100 : rateOf(rule, pv);
     out.note = rule.note || ''; if (rule.cash) out.cash = true; // real cashback on a card that otherwise gives points
     if (tooSmall) out.min = tooSmall.min;
+    if (place.cat === 'gift' && rule === card.base && !card.gifts) out.note = 'We found no clear gift card rule for this card, so this is its normal rate. Try a small one first.';
     if (rule === card.base) return { ...out, value: full, base: full, why: tooSmall ? 'min' : 'base' };
 
     out.grp = rule.each ? rule.grp + ':' + place.id : rule.grp;

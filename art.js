@@ -12,11 +12,11 @@
     uber: '#111', ola: '#d4e635', rapido: '#f9c935', bookmyshow: '#b8203a', district: '#4420a8', pvr: '#ffcb05', urbanco: '#171717', cultfit: '#20242c',
     apollo: '#00687a', tata1mg: '#ffe2da', pharmeasy: '#0d6e6a', netmeds: '#1f7a72',
     iocl: '#e8590c', bpcl: '#ffd400', hpcl: '#12409c', jiobp: '#0b7a3e',
-    billgpay: '#e6eefc', recgpay: '#e6eefc', billphonepe: '#5f259f', billpaytm: '#dff4fc', billcred: '#161616', billairtel: '#c4141d', recairtel: '#c4141d',
+    billgpay: '#e6eefc', recgpay: '#e6eefc', billphonepe: '#5f259f', billpaytm: '#dff4fc', billcred: '#161616', billairtel: '#c4141d', recairtel: '#c4141d', billamazon: '#131a22', recamazon: '#131a22', giftamazon: '#131a22', giftflipkart: '#1c5fd0', giftsmartbuy: '#0b3d91', giftishop: '#b53c12', giftcred: '#161616',
     tanishq: '#6b1f2e', caratlane: '#4b2a7b', titan: '#2a2a2a',
   };
   // Everything else takes its category's colour
-  const KIND = { food: '#ffd9b0', dining: '#ffd9b0', grocery: '#d5efc4', shopping: '#cfe6dd', fashion: '#fbd3df', electronics: '#cfdcf7', dept: '#cfe6dd', movies: '#e3d4fa', cab: '#fbe59a', flight: '#cbe5f8', hotel: '#cbe5f8', ota: '#cbe5f8', rail: '#cbe5f8', pharmacy: '#c9efe6', fuel: '#fbd2b4', utility: '#fdeaa5', telecom: '#fdeaa5', insurance: '#dcdff5', rent: '#dcdff5', education: '#dcdff5', govt: '#dcdff5', wallet: '#dcdff5', jewellery: '#f7e0a8', other: '#dfe7e3' };
+  const KIND = { food: '#ffd9b0', dining: '#ffd9b0', grocery: '#d5efc4', shopping: '#cfe6dd', fashion: '#fbd3df', electronics: '#cfdcf7', dept: '#cfe6dd', movies: '#e3d4fa', cab: '#fbe59a', flight: '#cbe5f8', hotel: '#cbe5f8', ota: '#cbe5f8', rail: '#cbe5f8', pharmacy: '#c9efe6', fuel: '#fbd2b4', utility: '#fdeaa5', telecom: '#fdeaa5', insurance: '#dcdff5', rent: '#dcdff5', education: '#dcdff5', govt: '#dcdff5', wallet: '#dcdff5', gift: '#fbd3df', jewellery: '#f7e0a8', other: '#dfe7e3' };
   const tile = (p) => TILE[p.id] || KIND[p.cat] || KIND.other;
 
   // What each place shows, as a file name in pics/
@@ -26,10 +26,11 @@
     myntra: 'dress', ajio: 'shoe', nykaa: 'lipstick', clothes: 'tshirt', lifestyle: 'coat', westside: 'shades', lenskart: 'glasses', croma: 'laptop', reldigital: 'tv', samsung: 'phone', apple: 'headphones', vijaysales: 'camera', elecshop: 'plug',
     makemytrip: 'suitcase', cleartrip: 'beach', easemytrip: 'palm', yatra: 'map', goibibo: 'globe', ixigo: 'compass', booking: 'hotel', indigo: 'takeoff', airindia: 'plane', airline: 'smallplane', hoteldirect: 'key', taj: 'castle', irctc: 'bullet', station: 'train',
     uber: 'car', ola: 'taxi', rapido: 'scooter', bookmyshow: 'ticket', district: 'masks', pvr: 'popcorn', cinema: 'clapper', urbanco: 'broom', cultfit: 'muscle', apollo: 'pill', tata1mg: 'steth', pharmeasy: 'thermo', netmeds: 'lotion', chemist: 'syringe',
-    iocl: 'pump', bpcl: 'barrel', hpcl: 'bike', jiobp: 'flame', bill: 'bill', billgpay: 'bulb', billphonepe: 'plug', billpaytm: 'drop', billcred: 'calendar', billairtel: 'dish', recharge: 'signal', recgpay: 'recharge',
+    iocl: 'pump', bpcl: 'barrel', hpcl: 'bike', jiobp: 'flame', bill: 'bill', billgpay: 'bulb', billphonepe: 'plug', billpaytm: 'drop', billcred: 'calendar', billairtel: 'dish', recharge: 'signal', recgpay: 'recharge', dth: 'tv', fastag: 'road', recamazon: 'battery', billamazon: 'receipt',
+    gift: 'gift', giftamazon: 'bouquet', giftflipkart: 'party', giftsmartbuy: 'balloon', giftishop: 'confetti', giftgyftr: 'teddy', giftcred: 'letter',
     tanishq: 'ring', caratlane: 'diamond', titan: 'watch', jeweller: 'beads', insurance: 'umbrella', rent: 'house', school: 'cap', tax: 'govt', wallet: 'purse', online: 'web', shop: 'store',
   };
-  const CATPIC = { food: 'noodles', dining: 'plate', grocery: 'basket', shopping: 'bags', fashion: 'dress', electronics: 'laptop', dept: 'mall', movies: 'popcorn', cab: 'taxi', flight: 'plane', hotel: 'hotel', ota: 'suitcase', rail: 'train', pharmacy: 'pill', fuel: 'pump', utility: 'bulb', telecom: 'signal', insurance: 'umbrella', rent: 'house', education: 'cap', govt: 'govt', wallet: 'purse', jewellery: 'ring', other: 'star' };
+  const CATPIC = { food: 'noodles', dining: 'plate', grocery: 'basket', shopping: 'bags', fashion: 'dress', electronics: 'laptop', dept: 'mall', movies: 'popcorn', cab: 'taxi', flight: 'plane', hotel: 'hotel', ota: 'suitcase', rail: 'train', pharmacy: 'pill', fuel: 'pump', utility: 'bulb', telecom: 'signal', insurance: 'umbrella', rent: 'house', education: 'cap', govt: 'govt', wallet: 'purse', gift: 'gift', jewellery: 'ring', other: 'star' };
   const EXTRA = ['coin', 'sparkles', 'search', 'clock', 'trophy', 'shield', 'mood_hi', 'mood_happy', 'mood_love', 'mood_sly', 'mood_sad', 'mood_shock'];
   const shows = (p) => SHOWS[p.id] || CATPIC[p.cat] || 'star';
   const SRC = root.KC_PICS || {}; // the single-file preview fills this in
@@ -40,7 +41,7 @@
   const I = { find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5', close: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', check: 'M5 12l5 5 9-10', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7',
     shop: 'M4 11v8.5h16V11M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M9.5 19.5V15h5v4.5', wallet: 'M18 7V4.5H6a2.5 2.5 0 0 0 0 5M3.5 7v10A2.5 2.5 0 0 0 6 19.5h14.5v-10H6M20.5 12.5h-4a2 2 0 0 0 0 4h4', cards: 'M3.5 9.5h13v10h-13zM7.5 6.5v-2h13v10h-1.5M3.5 13h13', gift: 'M4.5 11.5h15v8.5h-15zM3 7.5h18v4H3zM12 7.5V20M12 7.5C8 7.5 6.5 3.5 9 3.5s3 4 3 4 .5-4 3-4 1 4-3 4' };
   const icon = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
-  const SEC = { 'Shopping': 'bags', 'Quick delivery and groceries': 'basket', 'Food': 'noodles', 'Fashion and beauty': 'dress', 'Electronics': 'laptop', 'Travel': 'suitcase', 'Cabs, movies and services': 'taxi', 'Medicines': 'pill', 'Petrol pump': 'pump', 'Bills and recharge': 'bulb', 'Gold and watches': 'ring', 'Insurance, rent, fees': 'shield', 'Anything else': 'star' };
+  const SEC = { 'Shopping': 'bags', 'Quick delivery and groceries': 'basket', 'Food': 'noodles', 'Fashion and beauty': 'dress', 'Electronics': 'laptop', 'Travel': 'suitcase', 'Cabs, movies and services': 'taxi', 'Medicines': 'pill', 'Petrol pump': 'pump', 'Bills and recharge': 'bulb', 'Gift cards': 'gift', 'Gold and watches': 'ring', 'Insurance, rent, fees': 'shield', 'Anything else': 'star' };
 
   // Flowing lines like the ones on bank notes: four versions, drawn once and reused by every card
   const flow = (n, turn, deep) => Array.from({ length: 24 }, (_, i) => {

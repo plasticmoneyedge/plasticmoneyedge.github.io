@@ -167,7 +167,7 @@ function drawOwn() {
 
 // ---- pay ----
 // What the person can call a website or shop we don't list. Each picks the reward category.
-const KINDS = [['shopping', 'Shopping'], ['fashion', 'Clothes or beauty'], ['electronics', 'Electronics'], ['grocery', 'Groceries'], ['food', 'Food'], ['ota', 'Travel booking'], ['hotel', 'Hotel'], ['movies', 'Movies or shows'], ['pharmacy', 'Medicines'], ['cab', 'Cab or bike'], ['utility', 'Bill'], ['other', 'Something else']];
+const KINDS = [['shopping', 'Shopping'], ['fashion', 'Clothes or beauty'], ['electronics', 'Electronics'], ['grocery', 'Groceries'], ['food', 'Food'], ['ota', 'Travel booking'], ['hotel', 'Hotel'], ['movies', 'Movies or shows'], ['pharmacy', 'Medicines'], ['cab', 'Cab or bike'], ['utility', 'Bill'], ['telecom', 'Recharge'], ['insurance', 'Insurance'], ['gift', 'Gift cards'], ['other', 'Something else']];
 const SHORT = 8, TRY = 1000;
 function drawPay() {
   app.innerHTML = `<div class="pay"><div><h2>Where are you paying?</h2>${remind() || some()}${stage('hi', 'Tell me the shop. I’ll pick the card!', null, 'wide', ['bags', 'noodles', 'plane'])}
@@ -206,7 +206,7 @@ function places() {
     if (!sec && rec.length) h += `<h3 class="sec">${pic('clock')}Used lately</h3>${signs(rec)}`;
     if (!sec && mine.length) h += `<h3 class="sec">${pic('star')}Added by you</h3>${signs(mine)}<button class="link small" id="clr">Remove these</button>`;
     h += SECTIONS.filter(([n]) => !sec || n === sec).map(([n]) => {
-      const l = PLACES.filter((p) => p.sec === n && fits(p)); if (!l.length) return '';
+      const l = PLACES.filter((p) => p.sec === n && fits(p) && (!p.bank || active().some((c) => card(c).bank === p.bank))); if (!l.length) return '';
       const cut = !sec && l.length > SHORT && !open.has(n), show = cut ? l.slice(0, SHORT - 1) : l;
       return `<h3 class="sec">${pic(SEC[n])}${esc(n)}</h3>${signs(show, cut ? `<button class="sign plus" data-s="${esc(n)}" aria-label="Show ${l.length - show.length} more in ${esc(n)}"><i>+${l.length - show.length}</i><b>More</b></button>` : '')}`;
     }).join('');
@@ -227,6 +227,7 @@ function places() {
 const per = (r) => (r.capPer === 'quarter' ? 'quarter' : 'month');
 function reason(r, p) {
   if (r.why === 'none') return `Earns nothing on ${CATS[p.cat].toLowerCase()}`;
+  if (r.why === 'bank') return `Only ${p.bank} cards work here`;
   if (r.why === 'min' && !r.value) return `Needs a payment of ${inr(r.min)} or more`;
   if (r.why === 'capped' && r.capLeft < 0.01) return `This ${per(r)}’s limit is used up`;
   if (r.why === 'capped') return `Goes past this ${per(r)}’s limit`;
@@ -298,7 +299,7 @@ function bind() {
 const feeText = (c) => (c.own ? 'Added by you' : c.fee == null ? 'Fee not confirmed' : c.fee ? `${inr(c.fee)} a year + GST` : 'No yearly fee');
 let front = null, fresh = false, seeAll = false; // the card on top of the deck
 function drawCards() {
-  const cs = S.mine.map(card), best = [['Amazon', 'amazon'], ['Flipkart', 'flipkart'], ['Myntra', 'myntra'], ['Blinkit', 'blinkit'], ['Zepto', 'zepto'], ['Swiggy', 'swiggy'], ['Zomato', 'zomato'], ['Any other website', 'online'], ['Supermarket', 'supermarket'], ['Restaurant', 'restaurant'], ['Any other shop', 'shop'], ['IndianOil pump', 'iocl'], ['Bills', 'bill'], ['Flights', 'airline']];
+  const cs = S.mine.map(card), best = [['Amazon', 'amazon'], ['Flipkart', 'flipkart'], ['Myntra', 'myntra'], ['Blinkit', 'blinkit'], ['Zepto', 'zepto'], ['Swiggy', 'swiggy'], ['Zomato', 'zomato'], ['Any other website', 'online'], ['Supermarket', 'supermarket'], ['Restaurant', 'restaurant'], ['Any other shop', 'shop'], ['IndianOil pump', 'iocl'], ['Electricity, water or gas', 'bill'], ['Mobile recharge', 'recharge'], ['Insurance', 'insurance'], ['Gift cards', 'gift'], ['Flights', 'airline']];
   const m = today().slice(0, 7), got = S.log.filter((e) => e.date.startsWith(m)).reduce((s, e) => s + e.value, 0), nof = cs.filter((c) => !c.own && c.fee == null).length;
   const stats = `<div class="stats"><div><b>${cs.length}</b>card${cs.length > 1 ? 's' : ''}</div><div><b>${inr(cs.reduce((s, c) => s + (c.fee || 0), 0))}</b>fees a year, before GST${nof ? `. ${nof} not confirmed` : ''}</div><div><b>${inr(got)}</b>earned this month</div></div>`;
   app.innerHTML = `<button class="seek" id="seek">${icon('find')}Search a card to add</button><h2>Your wallet</h2>${some()}${cs.length > 1 ? '' : stats}
@@ -308,7 +309,7 @@ function drawCards() {
       <div class="acts"><button class="btn alt" id="rates">Rates and settings</button><button class="btn alt" id="seeall" aria-expanded="${seeAll}">${seeAll ? 'Hide the full list' : `See all ${cs.length} cards`}</button><button class="btn alt" id="add2">Add or change</button></div></div></div>${stats}` : ''}
     <div class="mine" ${cs.length > 1 && !seeAll ? 'hidden' : ''} ${cs.length > 1 ? 'style="margin-top:22px"' : ''}>${cs.map((c) => `<button data-c="${c.id}" aria-label="${esc(full(c))}, rates and settings">${face(c)}<span>${feeText(c)}</span></button>`).join('')}<div><button class="new" id="add">${icon('plus')}Add or change</button></div></div>
     <h2 style="margin-top:40px">Which card for what</h2><p class="mute">Best of your cards on a ₹1,000 payment today.</p>
-    <div class="two">${[best.slice(0, 7), best.slice(7)].map((b) => `<ul class="rows">${b.map(([n, id]) => { const r = ranked(at(id), 1000)[0]; return `<li>${r.value ? face(r.card, 1) : '<div style="width:54px"></div>'}<div class="g"><b>${n}</b><span>${r.value ? esc(full(r.card)) : 'None of your cards earns here'}</span></div><div class="v">${r.value ? short(r.value / 10) : ''}</div></li>`; }).join('')}</ul>`).join('')}</div>`;
+    <div class="two">${[best.slice(0, 9), best.slice(9)].map((b) => `<ul class="rows">${b.map(([n, id]) => { const r = ranked(at(id), 1000)[0]; return `<li>${r.value ? face(r.card, 1) : '<div style="width:54px"></div>'}<div class="g"><b>${n}</b><span>${r.value ? esc(full(r.card)) : 'None of your cards earns here'}</span></div><div class="v">${r.value ? short(r.value / 10) : ''}</div></li>`; }).join('')}</ul>`).join('')}</div>`;
   $('#add').onclick = openAdd; $('#seek').onclick = () => { query = bank = ''; openAdd(); $('#q').focus(); };
   if (cs.length > 1) deckUp(cs);
   $$('.mine [data-c]').forEach((b) => b.onclick = () => cardSheet(b.dataset.c));

@@ -25,10 +25,10 @@
     electronics: 'Electronics', dept: 'Department store', movies: 'Movies', cab: 'Cabs', flight: 'Flights',
     hotel: 'Hotels', ota: 'Travel sites', rail: 'Trains', pharmacy: 'Medicines', fuel: 'Fuel', utility: 'Bills',
     telecom: 'Recharge', insurance: 'Insurance', rent: 'Rent', education: 'School fees', jewellery: 'Jewellery',
-    govt: 'Tax and government', wallet: 'Wallet load', other: 'Everything else',
+    govt: 'Tax and government', wallet: 'Wallet load', gift: 'Gift cards', other: 'Everything else',
   };
 
-  // Sections on the Pay screen: [name, [[id, name, category, where]]]
+  // Sections on the Pay screen: [name, [[id, name, category, where, other search words, the only bank whose cards work there]]]
   // where: 1 = online only, 0 = in shops only, 2 = both (the person picks Online or In a shop)
   const SECTIONS = [
     ['Shopping', [['amazon', 'Amazon', 'shopping', 1], ['flipkart', 'Flipkart', 'shopping', 1], ['meesho', 'Meesho', 'shopping', 1], ['tatacliq', 'Tata CLiQ', 'shopping', 1],
@@ -37,6 +37,13 @@
     ['Quick delivery and groceries', [['blinkit', 'Blinkit', 'grocery', 1], ['zepto', 'Zepto', 'grocery', 1], ['instamart', 'Swiggy Instamart', 'grocery', 1], ['bigbasket', 'BigBasket', 'grocery', 1],
       ['jiomart', 'JioMart', 'grocery', 1], ['supermarket', 'Supermarket', 'grocery', 0], ['dmart', 'DMart', 'grocery', 2], ['relsmart', 'Reliance Smart store', 'grocery', 0]]],
     ['Food', [['swiggy', 'Swiggy', 'food', 1], ['zomato', 'Zomato', 'food', 1], ['restaurant', 'Restaurant or café', 'dining', 0], ['dominos', "Domino's", 'food', 2]]],
+    ['Bills and recharge', [['recharge', 'Mobile recharge or postpaid', 'telecom', 1, 'jio vi airtel bsnl prepaid phone'], ['bill', 'Electricity, water or gas bill', 'utility', 1, 'bills light png lpg cylinder company site'], ['dth', 'DTH or broadband', 'utility', 1, 'tata play dish tv d2h wifi internet fiber fibre cable bill recharge'], ['fastag', 'FASTag recharge', 'wallet', 1, 'toll highway'],
+      ['recamazon', 'Recharge on Amazon Pay', 'telecom', 1, 'mobile dth'], ['billamazon', 'Bills on Amazon Pay', 'utility', 1, 'electricity water gas broadband'], ['billgpay', 'Bills on Google Pay', 'utility', 1, 'gpay electricity'], ['recgpay', 'Recharge on Google Pay', 'telecom', 1, 'gpay'],
+      ['billphonepe', 'Bills or recharge on PhonePe', 'utility', 1], ['billpaytm', 'Bills on Paytm', 'utility', 1], ['billcred', 'Bills on CRED', 'utility', 1], ['billairtel', 'Bills on Airtel Thanks', 'utility', 1],
+      ['recairtel', 'Airtel recharge on Airtel Thanks', 'telecom', 1]]],
+    ['Gift cards', [['giftamazon', 'Amazon gift card', 'gift', 1, 'amazon pay voucher'], ['giftflipkart', 'Flipkart or Myntra gift card', 'gift', 1, 'voucher'], ['giftsmartbuy', 'Gift cards on HDFC SmartBuy', 'gift', 1, 'voucher gyftr woohoo', 'HDFC Bank'], ['giftishop', 'Gift cards on ICICI iShop', 'gift', 1, 'voucher', 'ICICI Bank'],
+      ['giftgyftr', 'Gift cards on GyFTR', 'gift', 1, 'voucher gyftr'], ['giftcred', 'Gift cards on CRED', 'gift', 1, 'voucher'], ['gift', 'Any other gift card', 'gift', 2, 'voucher woohoo e-gift']]],
+    ['Insurance, rent, fees', [['insurance', 'Insurance premium', 'insurance', 1, 'lic health car bike life term mediclaim policy'], ['rent', 'Rent', 'rent', 1], ['school', 'School or college fees', 'education', 2], ['tax', 'Tax or government', 'govt', 2], ['wallet', 'Wallet load', 'wallet', 1]]],
     ['Fashion and beauty', [['myntra', 'Myntra', 'fashion', 1], ['ajio', 'AJIO', 'fashion', 1], ['nykaa', 'Nykaa', 'fashion', 2], ['clothes', 'Clothes shop', 'fashion', 0], ['lifestyle', 'Lifestyle or Max', 'fashion', 2],
       ['westside', 'Westside', 'fashion', 2], ['lenskart', 'Lenskart', 'other', 2]]],
     ['Electronics', [['croma', 'Croma', 'electronics', 2], ['reldigital', 'Reliance Digital', 'electronics', 2], ['samsung', 'Samsung', 'electronics', 2], ['apple', 'Apple', 'electronics', 2], ['vijaysales', 'Vijay Sales', 'electronics', 2],
@@ -48,14 +55,10 @@
       ['pvr', 'PVR INOX', 'movies', 2], ['cinema', 'Other cinema', 'movies', 0], ['urbanco', 'Urban Company', 'other', 1], ['cultfit', 'cult.fit', 'other', 1]]],
     ['Medicines', [['apollo', 'Apollo', 'pharmacy', 2], ['tata1mg', 'Tata 1mg', 'pharmacy', 1], ['pharmeasy', 'PharmEasy', 'pharmacy', 1], ['netmeds', 'Netmeds', 'pharmacy', 1], ['chemist', 'Chemist', 'pharmacy', 0]]],
     ['Petrol pump', [['iocl', 'IndianOil', 'fuel', 0], ['bpcl', 'Bharat Petroleum (BPCL)', 'fuel', 0], ['hpcl', 'HPCL', 'fuel', 0], ['jiobp', 'Jio-bp', 'fuel', 0], ['pump', 'Other petrol pump', 'fuel', 0]]],
-    ['Bills and recharge', [['bill', 'Bills on the company site', 'utility', 1], ['billgpay', 'Bills on Google Pay', 'utility', 1], ['billphonepe', 'Bills or recharge on PhonePe', 'utility', 1], ['billpaytm', 'Bills on Paytm', 'utility', 1],
-      ['billcred', 'Bills on CRED', 'utility', 1], ['billairtel', 'Bills on Airtel Thanks', 'utility', 1], ['recharge', 'Mobile recharge', 'telecom', 1], ['recgpay', 'Recharge on Google Pay', 'telecom', 1],
-      ['recairtel', 'Airtel recharge on Airtel Thanks', 'telecom', 1]]],
     ['Gold and watches', [['tanishq', 'Tanishq', 'jewellery', 2], ['caratlane', 'CaratLane by Tata', 'jewellery', 2, 'carat lane caratlene karatlane diamond gold ring'], ['titan', 'Titan, Fastrack or Sonata', 'other', 2], ['jeweller', 'Jewellery shop', 'jewellery', 0]]],
-    ['Insurance, rent, fees', [['insurance', 'Insurance premium', 'insurance', 1], ['rent', 'Rent', 'rent', 1], ['school', 'School or college fees', 'education', 2], ['tax', 'Tax or government', 'govt', 2], ['wallet', 'Wallet load', 'wallet', 1]]],
     ['Anything else', [['online', 'Any other website or app', 'other', 1], ['shop', 'Any other shop', 'other', 0]]],
   ];
-  const PLACES = SECTIONS.flatMap(([sec, l]) => l.map(([id, name, cat, where, also]) => ({ id, name, cat, sec, where, online: where !== 0, ...(also ? { also } : {}) })));
+  const PLACES = SECTIONS.flatMap(([sec, l]) => l.map(([id, name, cat, where, also, bank]) => ({ id, name, cat, sec, where, online: where !== 0, ...(also ? { also } : {}), ...(bank ? { bank } : {}) })));
 
   const AX = 'https://www.axis.bank.in/cards/credit-card/', SB = 'https://www.sbicard.com/en/personal/credit-cards/',
     IC = 'https://www.icici.bank.in/personal-banking/cards/credit-card/', HD = 'https://www.hdfc.bank.in/credit-cards/';
@@ -67,6 +70,7 @@
   const HTATA = ['tataneu', 'croma', 'tata1mg', 'airindia', 'tatacliq', 'taj', 'westside', 'cultfit', 'titan', 'tanishq'];
   const TATA = ['tataneu', 'airindia', 'bigbasket', 'tatacliq', 'taj', 'tata1mg', 'titan', 'tanishq', 'croma', 'westside'], TRIP = ['flight', 'hotel', 'ota'];
   const NOVAL = 'We didn’t find a rupee value on the bank’s page, so this is a careful guess. Change it in My cards.', CHIP = 'A BluChip’s value changes with the flight. We count ₹0.50. Change it in My cards.';
+  const SBUY = 'The extra points stop at 3,000 a month. InstaDeals don’t count.';
   const CODED = 'Only if the bank sees the payment as this category.';
 
   const LOW = ['utility', 'telecom', 'insurance', 'rail'], AUNONE = ['fuel', 'wallet', 'rent', 'education', 'govt'], AULOW = ['utility', 'telecom', 'insurance'];
@@ -75,11 +79,12 @@
   const CARDS = [
     // ---- SBI Card ----
     { id: 'sbi-cashback', bank: 'SBI Card', name: 'Cashback', col: ['#5b2a86', '#e07ab4'], seen: 'page', url: SB + 'cashback-sbi-card.html',
-      fee: 999, waive: 200000, none: ['fuel', 'wallet', 'rent', 'jewellery', 'education', 'utility', 'telecom', 'insurance', 'rail', 'govt'],
+      fee: 999, waive: 200000, none: ['fuel', 'wallet', 'rent', 'jewellery', 'education', 'utility', 'telecom', 'insurance', 'rail', 'govt', 'gift'],
       rules: [{ grp: 'online', online: true, pct: 5, cap: 2000 }, { grp: 'offline', online: false, pct: 1, cap: 2000 }], base: { pct: 1 } },
     { id: 'sbi-simplyclick', bank: 'SBI Card', name: 'SimplyCLICK', col: ['#0f7c8c', '#33c1b1'], seen: 'page', url: SB + 'simplyclick-sbi-card.html',
       fee: 499, waive: 100000, pv: 0.25, none: ['fuel', 'wallet', 'rent', 'govt'],
       rules: [{ grp: 'ten', online: true, places: ['apollo', 'bookmyshow', 'cleartrip', 'dominos', 'myntra', 'netmeds', 'swiggy', 'yatra', 'tatacliq'], pts: 10, per: 100 },
+        { grp: 'ten', places: ['giftgyftr'], pts: 10, per: 100, note: 'Only on SBI’s own GyFTR page for this card: gyftr.com/sbicsimplyclick.' },
         { grp: 'five', online: true, pts: 5, per: 100, cap: 10000, after: 'base' }], base: { pts: 1, per: 100 } },
     { id: 'sbi-simplysave', bank: 'SBI Card', name: 'SimplySAVE', col: ['#c2410c', '#f59e0b'], seen: 'page', url: SB + 'simplysave-sbi-card.html',
       fee: 499, waive: 100000, pv: 0.25, none: ['fuel', 'wallet', 'rent', 'govt'],
@@ -93,7 +98,7 @@
 
     // ---- HDFC Bank ----
     { id: 'hdfc-millennia', bank: 'HDFC Bank', name: 'Millennia', col: ['#1d4ed8', '#38bdf8'], seen: 'search', url: HD + 'millennia-credit-card',
-      fee: 1000, waive: 100000, none: ['fuel', 'wallet', 'rent', 'govt'],
+      fee: 1000, waive: 100000, none: ['fuel', 'wallet', 'rent', 'govt', 'gift'],
       rules: [{ grp: 'five', places: ['amazon', 'bookmyshow', 'cultfit', 'flipkart', 'myntra', 'swiggy', 'tatacliq', 'uber', 'zomato'], pct: 5, cap: 1000 },
         { grp: 'one', pct: 1, cap: 1000 }], base: { pct: 1 } },
     { id: 'hdfc-moneyback', bank: 'HDFC Bank', name: 'MoneyBack+', col: ['#0f766e', '#5eead4'], seen: 'search', url: HD + 'moneyback-plus-credit-card',
@@ -101,7 +106,7 @@
       rules: [{ grp: 'ten', places: ['amazon', 'bigbasket', 'flipkart', 'relsmart', 'swiggy'], pts: 20, per: 200, cap: 2500 },
         { grp: 'groc', cats: ['grocery'], pts: 2, per: 200, cap: 1000 }, { grp: 'util', cats: ['utility'], pts: 2, per: 200, cap: 2000 }], base: { pts: 2, per: 200 } },
     { id: 'hdfc-swiggy', bank: 'HDFC Bank', name: 'Swiggy', col: ['#f26a1b', '#ffb36b'], seen: 'search', url: HD + 'swiggy-hdfc-bank-credit-card',
-      fee: 500, waive: 200000, none: ['fuel', 'wallet', 'rent', 'govt', 'jewellery'],
+      fee: 500, waive: 200000, none: ['fuel', 'wallet', 'rent', 'govt', 'jewellery', 'gift'],
       rules: [{ grp: 'swiggy', places: ['swiggy', 'instamart'], pct: 10, cap: 1500, min: 249 },
         { grp: 'shop', cats: ['shopping', 'fashion'], online: true, pct: 5, cap: 1500, min: 100, note: 'Only for shopping types on the bank’s list.' },
         { grp: 'one', pct: 1, cap: 500, min: 100 }], base: { pct: 1 } },
@@ -118,12 +123,14 @@
     { id: 'hdfc-infinia', bank: 'HDFC Bank', name: 'Infinia Metal', col: ['#17181c', '#c9a55c'], seen: 'search', url: HD + 'infinia-credit-card',
       fee: 12500, waive: 1000000, pv: 1, pvNote: '₹1 for flights and hotels on SmartBuy, about ₹0.30 as statement credit.', none: ['fuel', 'wallet', 'rent', 'govt'],
       rules: [{ grp: 'groc', cats: ['grocery'], pts: 5, per: 150, cap: 2000 }, { grp: 'util', cats: ['utility'], pts: 5, per: 150, cap: 2000 },
-        { grp: 'ins', cats: ['insurance'], pts: 5, per: 150, cap: 10000 }], base: { pts: 5, per: 150 } },
+        { grp: 'ins', cats: ['insurance'], pts: 5, per: 150, cap: 10000 },
+        { grp: 'sbuy', places: ['giftsmartbuy'], pts: 25, per: 150, cap: 3000, after: 'base', note: SBUY }], base: { pts: 5, per: 150 } },
 
     // ---- ICICI Bank ----
     { id: 'icici-amazon', bank: 'ICICI Bank', name: 'Amazon Pay', col: ['#1b2733', '#f0a030'], seen: 'page', url: IC + 'amazon-pay-credit-card',
-      fee: 0, none: ['fuel', 'rent', 'govt'], opt: { key: 'prime', type: 'bool', def: true, label: 'I have Amazon Prime', say: ' with Prime' },
-      rules: [{ grp: 'amz', places: ['amazon'], when: ['prime', true], pct: 5 }, { grp: 'amz', places: ['amazon'], pct: 3 }], base: { pct: 1 } },
+      fee: 0, none: ['fuel', 'rent', 'govt', 'utility', 'telecom', 'education', 'jewellery'], opt: { key: 'prime', type: 'bool', def: true, label: 'I have Amazon Prime', say: ' with Prime' },
+      rules: [{ grp: 'amz', places: ['amazon'], when: ['prime', true], pct: 5 }, { grp: 'amz', places: ['amazon'], pct: 3 },
+        { grp: 'apay', places: ['billamazon', 'recamazon', 'giftamazon'], pct: 2 }], base: { pct: 1 } },
     { id: 'icici-platinum', bank: 'ICICI Bank', name: 'Platinum Chip', col: ['#64748b', '#cbd5e1'], seen: 'page', url: IC + 'platinum-chip-credit-card',
       fee: 0, pv: 0.25, none: ['fuel', 'rent', 'wallet'], rules: [{ grp: 'low', cats: ['utility', 'insurance', 'govt'], pts: 1, per: 100 }], base: { pts: 2, per: 100 } },
     { id: 'icici-coral', bank: 'ICICI Bank', name: 'Coral', col: ['#be123c', '#fb7185'], seen: 'page', url: IC + 'coral-credit-card',
@@ -257,7 +264,7 @@
       fee: 499, waive: 100000, none: BASIC,
       rules: [{ grp: 'tata', places: HTATA, pct: 2, note: 'Paid as NeuCoins.' }, { grp: 'groc', places: ['bigbasket'], pct: 2, cap: 2000, note: 'Paid as NeuCoins.' }], base: { pct: 1 } },
     { id: 'hdfc-swiggy-ornge', bank: 'HDFC Bank', name: 'Swiggy Ornge', col: ['#f97316', '#fed7aa'], seen: 'search', url: HD + 'swiggy-ornge-hdfc-bank-credit-card',
-      none: ['fuel', 'wallet', 'rent', 'govt', 'jewellery'],
+      none: ['fuel', 'wallet', 'rent', 'govt', 'jewellery', 'gift'],
       rules: [{ grp: 'swiggy', places: ['swiggy', 'instamart'], pct: 5, cap: 1500 },
         { grp: 'one', pct: 1, cap: 1000 }], base: { pct: 1 } },
     { id: 'hdfc-diners-privilege', bank: 'HDFC Bank', name: 'Diners Club Privilege', col: ['#1e293b', '#94a3b8'], seen: 'search', url: HD + 'diners-privilege-credit-card',
@@ -405,7 +412,7 @@
     // ---- IndusInd Bank ----
     { id: 'indus-cred', bank: 'IndusInd Bank', name: 'CRED RuPay', col: ['#0a0a0a', '#737373'], seen: 'page', url: IN + 'CRED-IndusInd-Bank-ruPay-credit-card.html',
       pv: 0.5, pvNote: '₹0.50 for bills on CRED, up to ₹1 for flights and hotels on CRED.', none: ['fuel', 'rent', 'wallet', 'govt', 'education', 'utility', 'insurance'],
-      rules: [{ grp: 'cred', places: ['billcred'], pts: 1, per: 100, min: 100 },
+      gifts: true, rules: [{ grp: 'cred', places: ['billcred'], pts: 1, per: 100, min: 100 }, { grp: 'online', places: ['giftcred'], pts: 5, per: 100, cap: 5000 },
         { grp: 'online', online: true, pts: 5, per: 100, cap: 5000 }], base: { pts: 1, per: 100 } },
     { id: 'indus-platinum-rupay', bank: 'IndusInd Bank', name: 'Platinum RuPay', col: ['#64748b', '#f87171'], seen: 'page', url: IN + 'platinum-rupay-credit-card.html',
       fee: 0, pv: 0.6, pvNote: '₹0.60 as vouchers or products. Cash credit may be lower.', none: ['fuel'],
@@ -501,7 +508,7 @@
       rules: [{ grp: 'one', cats: ['utility', 'telecom', 'insurance', 'rail'], pts: 1, per: 150 }], base: { pts: 4, per: 150 } },
     { id: 'idfc-hello', bank: 'IDFC FIRST Bank', name: 'Hello Cashback', col: ['#0d9488', '#fef08a'], seen: 'page', url: ID + 'hello-cashback-credit-card',
       fee: 1000, waive: 200000, none: ['fuel'],
-      rules: [{ grp: 'low', cats: ['rent', 'utility', 'telecom', 'education', 'insurance'], pct: 1 },
+      rules: [{ grp: 'low', cats: ['rent', 'utility', 'telecom', 'education', 'insurance', 'gift'], pct: 1 },
         { grp: 'online', online: true, pct: 3, cap: 1000, note: 'Online spend above ₹10,000 in a month earns 5%. All cashback together stops at ₹1,500 a month.' }], base: { pct: 1 } },
     { id: 'idfc-quantum', bank: 'IDFC FIRST Bank', name: 'Quantum+', col: ['#4338ca', '#c7d2fe'], seen: 'page', url: ID + 'quantum-plus-credit-card',
       fee: 0, none: ['fuel'],
@@ -558,7 +565,7 @@
         { grp: 'five', online: true, pts: 15, per: 100, cap: 5000, after: 'base' },
         { grp: 'five', cats: ['dining', 'hotel'], pts: 15, per: 100, cap: 5000, after: 'base', note: 'Only if the bank sees the payment as this category.' }],
       base: { pts: 3, per: 100 } },
-    { id: 'csb-edgeplus', bank: 'CSB Bank', name: 'Jupiter Edge+ RuPay', col: ['#1b1b3a', '#ff6b4a'], seen: 'page', url: 'https://jupiter.money/edge-csb-terms-conditions/', fee: 0, pv: .2, pvNote: 'That is for vouchers or gold. Taken as cash, one is worth ₹0.14.', none: ['fuel', 'govt', 'rent', 'utility', 'telecom', 'wallet', 'insurance'],
+    { id: 'csb-edgeplus', bank: 'CSB Bank', name: 'Jupiter Edge+ RuPay', col: ['#1b1b3a', '#ff6b4a'], seen: 'page', url: 'https://jupiter.money/edge-csb-terms-conditions/', fee: 0, pv: .2, pvNote: 'That is for vouchers or gold. Taken as cash, one is worth ₹0.14.', none: ['fuel', 'govt', 'rent', 'utility', 'telecom', 'wallet', 'insurance', 'gift'],
       opt: { key: 'over15', type: 'bool', def: false, label: 'I spend over ₹15,000 on this card each statement cycle', say: ' if you spend over ₹15,000 a cycle' },
       rules: [{ grp: 'shop', each: true, places: ['amazon', 'flipkart', 'myntra', 'tatacliq', 'ajio', 'nykaa', 'croma', 'reldigital', 'westside', 'relsmart'], when: ['over15', true], pts: 50, per: 100, cap: 3000, tx: 1000, note: 'Pay through the Jupiter UPI app, or you earn nothing. All shops together stop at 10,000 points a cycle.' }],
       base: { pts: 5, per: 100, note: 'Pay through the Jupiter UPI app, or you earn nothing.' } },
@@ -573,7 +580,7 @@
       rules: [{ grp: 'low', cats: ['utility', 'telecom', 'insurance', 'education'], pts: 4, per: 200 },
         { grp: 'online', online: true, pts: 12, per: 200, note: 'Some payment types earn less.' }], base: { pts: 6, per: 200 } },
     { id: 'federal-scapia', bank: 'Federal Bank', name: 'Scapia', col: ['#1d4ed8', '#fde047'], seen: 'search', url: 'https://www.federal.bank.in/scapia',
-      fee: 0, pv: 0.2, pvNote: '5 Scapia coins are worth ₹1 on the Scapia app.', none: ['fuel', 'wallet', 'rent'],
+      fee: 0, pv: 0.2, pvNote: '5 Scapia coins are worth ₹1 on the Scapia app.', none: ['fuel', 'wallet', 'rent', 'education', 'insurance', 'utility', 'telecom', 'gift'],
       rules: [], base: { pts: 10, per: 100, note: 'RuPay payments earn half of this.' } },
 
     // ---- Added 22 Dec 2026: SBI Card ----
@@ -850,7 +857,7 @@
     // ---- HDFC Bank ----
     { id: 'hdfc-diners-black', bank: 'HDFC Bank', name: 'Diners Club Black Metal', col: ['#0a0a0a', '#a3a3a3'], seen: 'search', url: HD + 'diners-club-black-metal-edition-credit-card',
       fee: 10000, pv: 1, pvNote: '₹1 for travel booked on SmartBuy. Less for other things.', none: BASIC,
-      rules: [], base: { pts: 5, per: 150 } },
+      rules: [{ grp: 'sbuy', places: ['giftsmartbuy'], pts: 15, per: 150, cap: 3000, after: 'base', note: SBUY }], base: { pts: 5, per: 150 } },
     { id: 'hdfc-phonepe-ultimo', bank: 'HDFC Bank', name: 'PhonePe Ultimo', col: ['#4c1d95', '#d8b4fe'], seen: 'search', url: HD + 'phonepe-hdfc-bank-ultimo-credit-card',
       fee: 999, waive: 200000, none: BASIC,
       rules: [{ grp: 'pp', places: ['billphonepe'], pct: 10, note: 'A monthly limit applies. See the bank’s page.' }], base: { pct: 1, note: 'Top online brands may earn 5%.' } },
@@ -935,6 +942,14 @@
       fee: 66000, pv: 0.25, pvNote: NOVAL, none: ['fuel', 'insurance', 'utility', 'telecom', 'wallet'],
       rules: [], base: { pts: 1, per: 40, note: 'Some payment types may earn nothing.' } },
   ];
+
+  // Gift cards, read 23 Dec 2026. Axis lists them as earning nothing on all its cards.
+  // iShop gives 6 times the usual points. The limit here is the lowest one we found; the bank’s page only says there is one
+  const SIX = ['icici-coral', 'icici-rubyx', 'icici-sapphiro', 'icici-hpcl', 'icici-csk', 'icici-parakram', 'icici-emeralde-private'];
+  for (const c of CARDS) {
+    if (c.bank === 'Axis Bank' && !c.none.includes('gift')) c.none = [...c.none, 'gift'];
+    if (SIX.includes(c.id)) c.rules = [{ grp: 'ishop', places: ['giftishop'], pts: c.base.pts * 6, per: c.base.per, cap: 9000, after: 'base', note: 'Some brands give fewer points. See the offer on iShop before you pay.' }, ...c.rules];
+  }
 
   const data = { CHECKED, CATS, SECTIONS, PLACES, CARDS };
   if (typeof module !== 'undefined') module.exports = data; else root.KC_DATA = data;
