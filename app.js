@@ -33,21 +33,27 @@ let view = S.mine.length ? 'pay' : 'start', draft = new Set(), query = '', bank 
 const toastBox = $('#toast'); // kept, because a sheet that redraws would drop it
 function toast(t) { const e = toastBox; (($('dialog.pop[open]')) || document.body).append(e); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); }
 
-// ---- sounds: made here, so there are no files to load. Each tab has its own note, and a card swishes when it rolls ----
+// ---- sounds: made here, except the coin, which is a small recording. Each tab has its own note, and a card swishes when it rolls ----
 const sound = (() => {
   let ac; const NOTE = { pay: 523, cards: 587, find: 659, saved: 784 };
   const env = (g, t, top, len) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(top, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); };
   const ring = (f, t, top, len) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; env(g, t, top, len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); };
   // A wooden bar being struck: a long low note with short bright ones on top
   const bar = (f, t, top) => { ring(f, t, top, .55); ring(f * 3.93, t, top * .3, .11); ring(f * 9.2, t, top * .08, .035); };
+  // A real coin spinning on a table. A new one stops the last, so they never pile up
+  let coin, last; const load = () => (coin = coin || fetch('media/coin.mp3').then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).catch(() => { coin = null; }));
+  const drop = async () => {
+    const asked = performance.now(), b = await load(); if (!b || S.mute || performance.now() - asked > 900) return;
+    if (last) { last.g.gain.setTargetAtTime(0, ac.currentTime, .02); last.s.stop(ac.currentTime + .1); }
+    const s = ac.createBufferSource(), g = ac.createGain(), me = { s, g }; s.buffer = b; s.connect(g).connect(ac.destination); s.start(); last = me; s.onended = () => { if (last === me) last = null; };
+  };
   return (kind, n = 0) => {
     if (S.mute) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {});
       const t = ac.currentTime + .01;
-      if (kind === 'wake') return; // phones allow sound only from a tap, so get ready during it
-      // A small coin: two quick metal clinks, the second a little higher and longer
-      if (kind === 'coin') { [[1976, 0, .034, .16], [2637, .085, .04, .5]].forEach(([f, d, top, len]) => { ring(f, t + d, top, len); ring(f * 1.51, t + d, top * .35, len * .5); ring(f * 2.76, t + d, top * .22, len * .28); }); return; }
+      if (kind === 'wake') { load(); return; } // phones allow sound only from a tap, so get ready during it
+      if (kind === 'coin') { drop(); return; }
       if (kind !== 'card') { const f = NOTE[kind] || 523; bar(f, t, .1); bar(f * 1.5, t + .085, .075); return; }
       const len = .17, b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(3200, t + len);
