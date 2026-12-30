@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self' blob:; form-action 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Likho: handwritten notes</title>
+<meta name="description" content="Free handwritten notes for your tablet and phone. Works offline, no account.">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#15171e" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="library">
+  <header class="libhead">
+    <h1><img src="icons/icon.svg" alt="" width="32" height="32">Likho</h1>
+    <input id="search" type="search" placeholder="Search titles and typed text" aria-label="Search notebooks">
+    <button id="install" class="btn" hidden>Install</button>
+    <button id="libmenu" class="ib" aria-label="Backup and settings"></button>
+  </header>
+  <nav id="folders" aria-label="Folders"></nav>
+  <section id="grid"></section>
+  <button id="new" class="fab"></button>
+</main>
+<main id="editor" hidden>
+  <div id="stage">
+    <canvas id="base"></canvas><canvas id="live"></canvas>
+    <button id="addend" class="btn">Add page</button>
+  </div>
+  <div id="top"></div>
+  <div id="tools" role="toolbar" aria-label="Tools"></div>
+  <div id="opts"></div>
+  <div id="selbar" hidden></div>
+  <div id="audio" hidden></div>
+  <div id="where" aria-live="off"></div>
+  <aside id="pages" hidden aria-label="Pages"></aside>
+</main>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
