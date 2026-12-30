@@ -5,7 +5,7 @@ const TAU = Math.PI * 2;
 
 // ---------- Strokes. Points are a flat Float32Array: x, y, pressure ----------
 const radius = (s, pr) => s.tool === 'brush' ? s.w * (0.12 + 1.5 * Math.pow(pr, 1.4)) / 2 * 1.3 : s.w * (0.45 + 1.1 * pr) / 2;
-export const uniform = (s) => s.u || s.tool === 'ball' || s.tool === 'hl';
+export const uniform = (s) => s.u || s.tool === 'tape' || s.tool === 'ball' || s.tool === 'hl';
 
 function linePath(s) {
   const p = s.p, n = p.length / 3;
@@ -116,6 +116,7 @@ export function hits(it, x, y, r) {
 // Rub out part of a stroke. Gives back the pieces that are left
 export function cut(it, x, y, r, id) {
   if (!hits(it, x, y, r)) return [it];
+  if (it.tool === 'tape') return [];
   const src = it.z ? [...it.p, it.p[0], it.p[1], it.p[2]] : it.p, step = Math.max(0.4, r / 4), pts = [];
   for (let i = 0; i < src.length; i += 3) {
     if (i) {
@@ -145,6 +146,20 @@ export function lassoed(it, poly) {
   let n = 0, t = 0;
   for (let i = 0; i < it.p.length; i += 3) { t++; if (inside(poly, it.p[i], it.p[i + 1])) n++; }
   return n / t > 0.5;
+}
+
+// A quick back and forth over ink. Gives the items it covers, or none if it isn't a scribble
+export function scribbled(flat, items) {
+  const xs = [], ys = []; for (let i = 0; i < flat.length; i += 3) { xs.push(flat[i]); ys.push(flat[i + 1]); }
+  const a = Math.min(...xs), c = Math.max(...xs), b = Math.min(...ys), d = Math.max(...ys), v = c - a >= d - b ? xs : ys, need = Math.max(c - a, d - b) * 0.35;
+  let turns = 0, dir = 0, far = v[0];
+  for (const n of v) { if (!dir) { if (Math.abs(n - far) > need) { dir = Math.sign(n - far); far = n; } } else if ((n - far) * dir > 0) far = n; else if (Math.abs(n - far) > need) { dir = -dir; far = n; turns++; } }
+  if (turns < 5) return [];
+  return items.filter((it) => {
+    if (it.k !== 's' || it.tool === 'tape') return false; let n = 0;
+    for (let i = 0; i < it.p.length; i += 3) if (it.p[i] >= a - 3 && it.p[i] <= c + 3 && it.p[i + 1] >= b - 3 && it.p[i + 1] <= d + 3) n++;
+    return n / (it.p.length / 3) > 0.6;
+  });
 }
 
 // ---------- Shape snapping ----------
@@ -242,7 +257,9 @@ export function drawItem(ctx, it, page, img, faint) {
   if (faint) ctx.globalAlpha = 0.15;
   if (it.k === 's') {
     if (it.tool === 'hl') { ctx.globalAlpha *= 0.38; if (page.paper !== 'dark') ctx.globalCompositeOperation = 'multiply'; }
-    if (g.u) { ctx.strokeStyle = color; ctx.lineWidth = it.w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(g.path); }
+    if (it.tool === 'pencil') ctx.globalAlpha *= 0.65;
+    if (it.tool === 'tape' && it.open) ctx.globalAlpha *= 0.18;
+    if (g.u) { ctx.strokeStyle = color; ctx.lineWidth = it.w; ctx.lineJoin = 'round'; ctx.lineCap = it.tool === 'tape' ? 'butt' : 'round'; ctx.stroke(g.path); }
     else { ctx.fillStyle = color; ctx.fill(g.path); }
   } else {
     ctx.translate(it.x + it.w / 2, it.y + it.h / 2); ctx.rotate(it.r || 0); ctx.translate(-it.w / 2, -it.h / 2);

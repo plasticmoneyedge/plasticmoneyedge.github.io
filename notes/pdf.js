@@ -61,8 +61,8 @@ export async function exportPdf(title, pages, progress) {
     for (const it of page.items) {
       const c = it.c && col(inkOn(it.c, page.paper));
       if (it.k === 's') {
-        const g = geom(it), hl = it.tool === 'hl';
-        pg.drawSvgPath(g.d, { x: 0, y: h, ...(g.u ? { borderColor: c, borderWidth: it.w, borderLineCap: L.LineCapStyle.Round, borderOpacity: hl ? 0.38 : 1 } : { color: c }), ...(hl && page.paper !== 'dark' ? { blendMode: L.BlendMode.Multiply } : {}) });
+        const g = geom(it), hl = it.tool === 'hl', tape = it.tool === 'tape'; if (tape && it.open) continue;
+        pg.drawSvgPath(g.d, { x: 0, y: h, ...(g.u ? { borderColor: c, borderWidth: it.w, borderLineCap: tape ? L.LineCapStyle.Butt : L.LineCapStyle.Round, borderOpacity: hl ? 0.38 : 1 } : { color: c, opacity: it.tool === 'pencil' ? 0.65 : 1 }), ...(hl && page.paper !== 'dark' ? { blendMode: L.BlendMode.Multiply } : {}) });
         continue;
       }
       let im;

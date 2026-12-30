@@ -68,6 +68,17 @@ h1{font-size:26px;margin:0;display:flex;align-items:center;gap:10px;letter-spaci
 #pages .pg>button:first-child{border:0;padding:0;background:none;width:100%;display:block;border-radius:4px}
 #pages .pg.on canvas{outline:3px solid var(--main)}
 #pages .row{display:flex;justify-content:center;align-items:center;font-size:13px}
+#pages .marks{display:grid;gap:2px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+#pages .marks button{border:0;background:none;text-align:left;padding:8px;border-radius:8px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pages .marks button:hover{background:var(--soft)}
+#ruler{position:absolute;left:0;top:0;width:1600px;height:84px;margin:-42px 0 0 -800px;background:color-mix(in srgb,var(--panel) 78%,transparent);border:1px solid var(--mute);touch-action:none;cursor:move;display:grid;place-items:center;
+ background-image:repeating-linear-gradient(90deg,var(--mute) 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,var(--mute) 0 1px,transparent 1px 10px);background-size:100% 9px;background-position:0 0,0 100%;background-repeat:no-repeat}
+#ruler button{border:1px solid var(--line);background:var(--panel);border-radius:99px;min-width:64px;height:44px;font-weight:700;font-variant-numeric:tabular-nums}
+.study{width:min(860px,calc(100vw - 20px))}
+.study canvas{width:100%;display:block;border-radius:10px;outline:1px solid var(--line)}
+.stick{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.stick button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px}
+.stick canvas{width:100%;display:block}
 /* Menus, dialogs, messages */
 .veil{position:fixed;inset:0;z-index:20}
 .menu{position:fixed;z-index:21;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px #0004;padding:6px;min-width:220px;max-height:80vh;overflow:auto}
@@ -91,6 +102,7 @@ dialog .foot{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:980px){
  #tools{top:auto;left:0;right:0;bottom:0;transform:none;justify-content:space-around;height:calc(56px + var(--sb));padding:0 8px var(--sb);border-top:1px solid var(--line)}
+ #tools .ib{flex:1 1 0;min-width:0;max-width:60px}
  #opts{top:auto;bottom:calc(64px + var(--sb))}
  #audio{bottom:calc(124px + var(--sb))}
  #where{bottom:calc(124px + var(--sb))}

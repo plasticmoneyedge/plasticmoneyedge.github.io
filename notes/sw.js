@@ -1,5 +1,5 @@
 // Works without a connection. Change VERSION whenever any file here changes, or devices keep the old one.
-const VERSION = '1', CACHE = 'likho-v' + VERSION;
+const VERSION = '2', CACHE = 'likho-v' + VERSION;
 const FILES = ['./', 'style.css', 'app.js', 'editor.js', 'ink.js', 'pdf.js', 'store.js', 'ui.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'lib/pdf.min.mjs', 'lib/pdf.worker.min.mjs', 'lib/pdf-lib.mjs'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((u) => new Request(u, { cache: 'reload' }))))));
 // Only our own old caches: other apps share this address
