@@ -109,3 +109,10 @@ button{transition:transform .12s}button:active{transform:scale(.96)}.tk:active{t
 .a-beat{--k:beat;transform-origin:50% 50%!important}@keyframes beat{0%,28%,100%{transform:none}6%,18%{transform:scale(1.14)}12%{transform:scale(.97)}}
 .a-bob{--k:bob}@keyframes bob{0%,28%,100%{transform:none}8%,20%{transform:translateY(-3px)}14%{transform:none}}
 }
+/* PIN lock */
+#lock{position:fixed;inset:0;z-index:9;background:var(--hero);color:var(--hi);overflow:auto;display:grid;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.lbox{margin:auto;width:min(300px,100%);text-align:center;display:grid;justify-items:center;gap:10px}#ltitle{outline:0;font-size:25px}#lmsg{min-height:2.8em;font-weight:600}
+#pdots{display:flex;gap:16px;margin-bottom:12px}#pdots i{width:16px;height:16px;border-radius:50%;border:2px solid currentColor}#pdots i.on{background:currentColor}
+#pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}#pad button{height:68px;border-radius:34px;font-size:26px;font-weight:700;background:var(--hs);display:grid;place-items:center}#pad #lalt,#pad #lback{background:none;font-size:15px}#pad button:active{opacity:.6}#pad button:disabled{opacity:.4}
+#lreset{display:grid;gap:12px;width:100%;text-align:start}#lreset .go{width:100%}#lock :focus-visible{outline-color:currentColor}
+body.away::after{content:'';position:fixed;inset:0;z-index:8;background:var(--hero)}

@@ -292,7 +292,10 @@ $('cform').onsubmit=async e=>{e.preventDefault();const c=$('cname').value.trim()
 $('csv').onclick=async()=>{const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},P=period();
   const data='\ufeffDate,Type,Amount,Category,What for,Paid by,Card,Friend,To get back,Paid back\r\n'+[...P.list].reverse().map(e=>[e.d,isInv(e)?'Investment':'Kharcha',e.full,q(lab(e.c)),q(e.w),q(e.p),q(e.k),q(e.f),e.o,e.r].join()).join('\r\n');
   try{await dl.save({filename:`kharcha-${st.per==='Week'?'week-'+monday(theDay()):month()}.csv`,data})}catch{toast('The file was not saved.')}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){left=Date.now();if(getPin())document.body.classList.add('away');return}
+  if(getPin()&&$('lock').hidden&&left&&Date.now()-left>=AWAY)askPin();
+  document.body.classList.remove('away');render()});
 addEventListener('resize',()=>{if(box3.clientWidth)toCard(st.shelf)});
 
 const say=t=>{$('note').textContent=t;$('note').hidden=!t};
@@ -322,7 +325,61 @@ async function connect(){
     if(!s.metadata.fromCache){clearTimeout(timer);live=true;say('')}
     render()},()=>{clearTimeout(timer);live=false;say('Your kharcha can’t be reached now. Close this page and open it again.');render()});
 }
-function start(d){if(d?.st)st={...st,...d.st};fields();render();toCard(st.shelf);tilt();connect().catch(()=>say('Your kharcha can’t be reached now. Close this page and open it again.'))}
+// PIN lock: keeps people who pick up this phone out of the app. Entries themselves are not encrypted
+const AWAY=6e4, PKEY='kharcha.pin', TKEY='kharcha.tries';
+let left=0, typed='', busy=false, pinStep=null, waitT, opened=false;
+const stored=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const getPin=()=>{const p=LOCAL&&stored(PKEY);return p?.h&&p.s?p:null};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16));
+async function hashPin(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unhex(salt),iterations:200000},k,256))}
+function pinDots(){$('pdots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<typed.length));$('pdots').setAttribute('aria-label',typed.length+' of 4 digits')}
+function padOn(){const n=Math.ceil(((stored(TKEY)?.until||0)-Date.now())/1000),stop=pinStep?.check&&n>0;
+  clearTimeout(waitT);for(const b of $$('#pad [data-n]'))b.disabled=!!stop;
+  if(stop){$('lmsg').textContent=`Too many wrong tries. Wait ${n>90?Math.ceil(n/60)+' minutes':n+' seconds'}.`;waitT=setTimeout(padOn,1000)}
+  else if(/^Too many/.test($('lmsg').textContent))$('lmsg').textContent='';
+  return!stop}
+// One screen for every PIN step. check: compare with the saved PIN. alt: label of the corner button
+function pinScreen(step){pinStep=step;typed='';$('ltitle').textContent=step.title;$('lmsg').textContent=step.msg||'';$('lalt').textContent=step.alt;
+  $('pad').hidden=$('pdots').hidden=false;$('lreset').hidden=true;$('toast').hidden=true;$('lock').hidden=false;
+  for(const e of document.body.children)if(e.id!=='lock'&&e.tagName!=='SCRIPT')e.inert=true;
+  document.documentElement.style.overflow='hidden';pinDots();padOn();$('ltitle').focus()}
+function closePin(){clearTimeout(waitT);pinStep=null;typed='';$('lock').hidden=true;for(const e of document.body.children)e.inert=false;document.documentElement.style.overflow=''}
+function askPin(){pinScreen({title:'Enter your PIN',alt:'Forgot?',check:true,ok:()=>{closePin();open2()}})}
+function open2(){if(opened)return;opened=true;connect().catch(()=>say('Your kharcha can’t be reached now. Close this page and open it again.'))}
+function gate(){drawPin();if(getPin())askPin();else open2()}
+async function digit(n){
+  if(!pinStep||busy||$('pad').hidden||typed.length>3||!padOn())return;
+  typed+=n;pinDots();if(typed.length<4){if($('lmsg').dataset.err){$('lmsg').textContent='';delete $('lmsg').dataset.err}return}
+  const pin=typed,step=pinStep;busy=true;
+  try{
+    await new Promise(r=>setTimeout(r,120));
+    if(step.check){const p=getPin();
+      if(p&&await hashPin(pin,p.s)!==p.h){const t=(stored(TKEY)?.n||0)+1;
+        localStorage.setItem(TKEY,JSON.stringify({n:t,until:t>=5?Date.now()+Math.min(30*2**(t-5),900)*1000:0}));
+        typed='';pinDots();$('lmsg').textContent='Wrong PIN. Try again.';$('lmsg').dataset.err=1;padOn();return}
+      localStorage.removeItem(TKEY)}
+    await step.ok(pin)
+  }catch{typed='';pinDots();$('lmsg').textContent='That did not work. Try again.'}
+  finally{busy=false}}
+function newPin(){pinScreen({title:'Choose a 4-digit PIN',alt:'Cancel',ok:a=>pinScreen({title:'Type it again',alt:'Cancel',ok:async b=>{
+  if(a!==b){newPin();$('lmsg').textContent='Those did not match. Choose again.';return}
+  const s=hex(crypto.getRandomValues(new Uint8Array(16))),h=await hashPin(a,s);localStorage.setItem(PKEY,JSON.stringify({s,h}));
+  closePin();drawPin();toast('PIN lock is on. Save a backup too, in case you forget it.')}})})}
+function drawPin(){if(!LOCAL||!globalThis.crypto?.subtle)return;const on=!!getPin();$('pinsec').hidden=false;$('pinoff').hidden=!on;$('pinon').textContent=on?'Change PIN':'Set a PIN';
+  $('pinsub').textContent=on?'PIN lock is on. The app asks for it when you open it, or come back after a minute away.':'Ask for a 4-digit PIN when the app opens. If you forget it, you will need a backup to get your entries back.'}
+$('pinon').onclick=()=>getPin()?pinScreen({title:'Enter your current PIN',alt:'Cancel',check:true,ok:newPin}):newPin();
+$('pinoff').onclick=()=>pinScreen({title:'Enter your PIN to turn it off',alt:'Cancel',check:true,ok:()=>{localStorage.removeItem(PKEY);closePin();drawPin();toast('PIN lock is off')}});
+$('pad').onclick=e=>{const b=e.target.closest('[data-n]');if(b)digit(b.dataset.n)};
+$('lback').onclick=()=>{if(!busy){typed=typed.slice(0,-1);pinDots()}};
+$('lalt').onclick=()=>{if(busy)return;if(pinStep.alt==='Cancel'){closePin();return}
+  $('pad').hidden=$('pdots').hidden=true;$('ltitle').textContent='Forgot your PIN?';$('lmsg').textContent='';$('lwarn').textContent='The PIN can’t be recovered. You can erase everything in this app on this device, then restore your backup file from Budget. Without a backup, your entries are gone for good.';$('lerase').textContent='Erase and start again';delete $('lerase').dataset.sure;$('lreset').hidden=false;$('ltitle').focus()};
+$('lkeep').onclick=askPin;
+$('lerase').onclick=()=>{const b=$('lerase');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yes, erase all my entries';return}
+  for(const k of['kharcha.v1',PKEY,TKEY,'kharcha.backed'])localStorage.removeItem(k);location.reload()};
+addEventListener('keydown',e=>{if(!pinStep||e.ctrlKey||e.metaKey||e.altKey)return;if(/^\d$/.test(e.key)){e.preventDefault();digit(e.key)}else if(e.key==='Backspace')$('lback').click();else if(e.key==='Escape'&&pinStep.alt==='Cancel')$('lalt').click()});
+function start(d){if(d?.st)st={...st,...d.st};fields();render();toCard(st.shelf);tilt();gate()}
 window.claude?.hot?.snapshot(()=>({st}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
